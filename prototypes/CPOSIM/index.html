@@ -63,7 +63,10 @@
     .choice { text-align: left; min-height: 112px; padding: 16px; background: var(--surface); }
     .choice small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .08em; margin-bottom: 8px; }
     .choice span { font-weight: 600; line-height: 1.3; display: block; }
-    .choice .effect-hint { font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .choice .effect-hint { font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .choice .effect-hint span.dot-group { white-space: nowrap; }
+    .choice .effect-hint span.dots { letter-spacing: .1em; color: var(--accent); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .help-line { font-size: 12px; color: var(--muted); margin: 14px 0 0; }
     .side { background: var(--surface); border: 1px solid var(--line); padding: 20px; border-radius: 14px; }
     .side + .side { margin-top: 16px; }
@@ -176,8 +179,8 @@ const CPOSIM = (() => {
       answer('Сделать к пятнице', {value: 9, team: -7, budget: -8, quality: -6}, 'Экспорт показали вовремя. Команда доделывала ночью, проверки пришлось сократить.'),
       answer('Сначала проверить задачу', {value: 4, team: 5, budget: -3, quality: 3}, 'Оказалось, нужен не Excel, а отчёт для руководства. Демонстрация подождёт.')),
     card('debt', 'dev', 'Устойчивость', 'Фундамент не видно', 'На старом модуле держится половина продукта. Хотим один спринт на рефакторинг, без новых фич.',
-      answer('Выделить время на фундамент', {value: -3, team: 9, budget: -7, quality: 14}, 'Модуль стал предсказуемым. Внешне почти ничего не изменилось.'),
-      answer('Ещё один релиз, потом починим', {value: 7, team: -5, budget: 2, quality: -9}, 'Релиз состоялся, но тот самый модуль стал ещё хрупче.')),
+      answer('Выделить спринт на фундамент', {value: -6, team: 7, budget: -7, quality: 14}, 'Модуль стал предсказуемым. Спринт без новостей заметили клиенты, а не коллеги.'),
+      answer('Чинить по одной области в каждом релизе', {value: 6, team: -3, budget: -2, quality: 5}, 'Новые фичи выходят, старое болит меньше, чем вчера.', {after: 4, effects: {value: -8, quality: -8}, text: 'Долг копился быстрее, чем вы успевали чинить. Отложенная область дала сбой в самый неудобный момент.'})),
     card('ai', 'boss', 'Обещания', 'А где наш ИИ?', 'Конкуренты написали «AI powered». Совет директоров ждёт такой же слайд. Обещаем умный помощник?',
       answer('Обещать и показать демо', {value: 10, team: -5, budget: 8, quality: -5}, 'Демо понравилось. Теперь его считают обещанием.', {after: 3, effects: {value: -14, budget: -14, quality: -8}, text: 'Обещанный помощник ошибся в отчётах. Пришлось вернуть деньги и разбирать жалобы.'}),
       answer('Сначала найти полезный сценарий', {value: 5, team: 4, budget: -4, quality: 5}, 'Крупного анонса нет, зато появилась проверяемая задача для эксперимента.')),
@@ -188,11 +191,11 @@ const CPOSIM = (() => {
       answer('Взять заказ', {value: -4, team: -6, budget: 18, quality: -6}, 'Деньги пришли. Теперь команда поддерживает два немного разных продукта.'),
       answer('Предложить общий сценарий', {value: 7, team: 4, budget: 3, quality: 3}, 'Чек меньше, но изменение пригодилось не одному клиенту.')),
     card('metrics', 'analyst', 'Измерения', 'Двадцать графиков или один ответ', 'У нас красивые отчёты, но никто не может объяснить, какое решение они меняют.',
-      answer('Выбрать одну полезную метрику', {value: 8, team: 4, budget: -3, quality: 4}, 'Меньше отчётов, больше ясности: теперь команда знает, что сравнивать.'),
-      answer('Добавить ещё один экран отчётов', {value: 2, team: -3, budget: -5, quality: -2}, 'Отчётов стало двадцать один. Решение всё ещё никто не принял.')),
+      answer('Выбрать одну метрику и отказаться от остальных', {value: 4, team: 3, budget: 6, quality: 6}, 'Часть отчётов закрыли. Три команды остались без цифры, к которой привыкли.', {after: 4, effects: {value: -7, team: -6}, text: 'Отказанную метрику заметили в отчётности перед инвестором. Пришлось объяснять её отсутствие.'}),
+      answer('Оставить отчёты и добавить к ним пояснение', {value: 7, team: -2, budget: -4, quality: 2}, 'Пояснения прочитали единицы. Отчётов осталось двадцать, и их по-прежнему открывают из вежливости.')),
     card('incident', 'support', 'Надёжность', 'Всё зелёное, кроме клиентов', 'Мониторинг не видит ошибок. Клиенты видят двойные списания. Релиз новой темы уже готов.',
-      answer('Остановить релиз и исправить', {value: -2, team: -3, budget: -7, quality: 15}, 'Новую тему перенесли. Деньги вернули, списания исправили.'),
-      answer('Выпустить тему и разбираться', {value: 4, team: -9, budget: 3, quality: -15}, 'Тема красивая. Двойные списания теперь тоже в новой теме.')),
+      answer('Остановить всё и исправить списания', {value: -3, team: -6, budget: -9, quality: 15}, 'Двойные списания остановили. Тема застряла, партнёр по кампании требует объяснений.', {after: 4, effects: {budget: -9, team: -5}, text: 'Остановку заметили партнёры. Часть бюджета ушла на неустойку, команда неделю отвечала на вопросы вместо работы.'}),
+      answer('Выпустить тему и ограничить ущерб', {value: 8, team: -3, budget: 4, quality: -6}, 'Тема вышла. Ущерб ограничили: пострадавшим вернули деньги, списания закрыли вручную.')),
     card('scope', 'dev', 'Объём', 'Не помещается даже в оптимизм', 'В спринте восемь задач. По нашей оценке, успеем четыре. Какие вычеркнуть?',
       answer('Оставить четыре главные', {value: 6, team: 8, budget: 2, quality: 7}, 'Четыре задачи закончили. Ещё четыре не пришлось выдавать за почти готовые.'),
       answer('Попробовать успеть всё', {value: 10, team: -12, budget: -3, quality: -8}, 'Демо длинное. Готовность короткая. Команда просит отпуск.')),
@@ -212,26 +215,26 @@ const CPOSIM = (() => {
       answer('Подписать гарантию', {value: 6, team: -6, budget: 16, quality: -4}, 'Предоплата пришла. Срок теперь записан в договоре.', {after: 4, effects: {budget: -12, team: -8}, text: 'Гарантированные фичи не успели к сроку. Часть предоплаты вернули, команда тушила конфликт.'}),
       answer('Продать результат без точной даты', {value: 4, team: 4, budget: 6, quality: 2}, 'Клиент попросил скидку, но календарь команды остался управляемым.')),
     card('accessibility', 'design', 'Качество', 'Не все пользуются мышью', 'Форма не работает с клавиатуры. Это не видно на красивой презентации.',
-      answer('Исправить доступность', {value: 8, team: 2, budget: -4, quality: 10}, 'Теперь формой пользуются и без мыши. Это помогло не только одной группе.'),
-      answer('Оставить до большого редизайна', {value: 2, team: -2, budget: 4, quality: -7}, 'Редизайн ещё не назначен. Форма уже сегодня мешает людям.')),
+      answer('Вставить исправление в ближайший релиз', {value: 5, team: -4, budget: -4, quality: 10}, 'Формой теперь можно пользоваться без мыши. Часть плана релиза пришлось сдвинуть.'),
+      answer('Вынести в отдельный квартал доступности', {value: 9, team: 3, budget: 5, quality: -6}, 'У доступности появился свой план и бюджет. Пользоваться формой без мыши пока нельзя.')),
     card('bugfix', 'support', 'Поддержка', 'Сорок одинаковых обращений', 'Каждый день объясняем людям одно и то же обходное решение. Можно исправить причину.',
-      answer('Исправить причину', {value: 7, team: 7, budget: -4, quality: 8}, 'Поддержка впервые закончила смену без шаблона этого ответа.'),
-      answer('Написать подробную инструкцию', {value: 3, team: -4, budget: 3, quality: -3}, 'Инструкция стала лучше. Проблема осталась в продукте.')),
+      answer('Исправить причину', {value: 6, team: 5, budget: -5, quality: 8}, 'Причину убрали. Поддержка впервые закончила смену без шаблона этого ответа.', {after: 5, effects: {value: 6, budget: 4}, text: 'Те, кому раньше объясняли обходной путь, начали пользоваться функцией по назначению. Обращений стало меньше.'}),
+      answer('Записать видео с обходным решением', {value: 7, team: -2, budget: 4, quality: -4}, 'Видео посмотрели. Причина осталась в продукте, и через месяц его придётся переснимать.')),
     card('launch', 'boss', 'Запуск', 'Дата уже в пресс-релизе', 'Кампания запуска оплачена. Проверки нашли баг, который задевает пятую часть пользователей.',
-      answer('Перенести и потерять часть кампании', {value: -5, team: 4, budget: -7, quality: 13}, 'Запуск тише запланированного. Но люди получили работающий продукт.'),
-      answer('Выйти в дату и чинить после', {value: 12, team: -9, budget: 5, quality: -14}, 'Новость разошлась быстро. Видео бага тоже.')),
+      answer('Выйти в дату и предупредить о баге', {value: 9, team: -1, budget: 2, quality: -7}, 'Кампания не пропала. Про баг узнали все, кто прочитал предупреждение, а это были не все.', {after: 5, effects: {value: -10, quality: -6}, text: 'Предупреждение прочитали не все. Жалобы пришли волной через две недели, когда о баге уже забыли в команде.'}),
+      answer('Перенести и потерять часть кампании', {value: -5, team: 4, budget: -7, quality: 13}, 'Запуск тише запланированного. Но люди получили работающий продукт.')),
     card('experiment', 'analyst', 'Доказательства', 'Кажется, новая версия лучше', 'В новой версии конверсия выше на 2%. Пока проверили всего двадцать пользователей.',
       answer('Добрать данные перед выводом', {value: 5, team: 3, budget: -3, quality: 5}, 'Вы не объявили победу над случайным колебанием.'),
       answer('Объявить успех и раскатить', {value: 9, team: -2, budget: 4, quality: -6}, 'Презентация убедительная. Данные пока нет.')),
     card('meeting', 'dev', 'Фокус', 'Когда писать код?', 'За неделю набралось четырнадцать синхронизаций. На работу осталось четыре свободных окна.',
-      answer('Отменить встречи без решения', {value: 5, team: 10, budget: 3, quality: 3}, 'Новости остались в заметках, решения - на встречах. Работа сдвинулась.'),
-      answer('Добавить встречу про эффективность', {value: 1, team: -8, budget: -3, quality: -2}, 'Пятнадцатая встреча получилась продуктивной по форме.')),
+      answer('Отменить встречи без решения', {value: 3, team: 6, budget: 3, quality: 2}, 'Новости остались в заметках, решения - на встречах. Работа сдвинулась, но никто не знает, куда.', {after: 4, effects: {value: -9, quality: -7}, text: 'Решения, которые принимались на отменённых встречах, отменились тоже. Две команды неделю строили разное.'}),
+      answer('Собрать одну встречу со всеми и закрыть остальные', {value: 7, team: 3, budget: -4, quality: 4}, 'Один час вместо пяти. Часть людей узнала о решении позже остальных, но узнала.')),
     card('sunset', 'analyst', 'Наследие', 'Фича для трёх человек', 'Старая интеграция обслуживает три аккаунта и забирает четверть времени поддержки.',
       answer('Дать срок перехода и закрыть', {value: -4, team: 8, budget: 10, quality: 5}, 'Троим помогли перейти. У поддержки освободилась неделя.'),
       answer('Поддерживать всех всегда', {value: 6, team: -7, budget: -7, quality: -4}, 'Три клиента довольны. Остальные ждут в той же очереди.')),
     card('security', 'dev', 'Безопасность', 'Ссылка, которую можно угадать', 'Отчёт открывается по номеру в адресе. Если поменять номер, можно увидеть чужой отчёт.',
-      answer('Закрыть доступ и проверить права', {value: -2, team: -2, budget: -6, quality: 16}, 'Проверили не секретность номера, а право видеть конкретный отчёт.'),
-      answer('Сделать номера подлиннее', {value: 3, team: 2, budget: 3, quality: -16}, 'Угадывать сложнее. Проверки права доступа по-прежнему нет.')),
+      answer('Сначала проверить права, потом закрыть подбор', {value: -2, team: -3, budget: -6, quality: 16}, 'Проверили не секретность номера, а право видеть конкретный отчёт. Часть старых ссылок перестала работать.'),
+      answer('Усложнить номера и не останавливать спринт', {value: 6, team: 1, budget: 3, quality: -9}, 'Угадывать сложнее. Проверки права доступа по-прежнему нет, просто угадать стало дороже.', {after: 4, effects: {value: -12, quality: -10}, text: 'Длинные номера всё равно угадали. Без проверки прав открылось чужие данные, и разбор занял неделю.'})),
     card('hire', 'boss', 'Ресурсы', 'Ещё один человек всё ускорит?', 'Есть деньги на подрядчика. Но команда говорит, что ей мешают меняющиеся приоритеты.',
       answer('Сначала стабилизировать приоритеты', {value: 6, team: 7, budget: 5, quality: 4}, 'Команда закончила начатое без ежедневного нового «главного». '),
       answer('Нанять подрядчика сразу', {value: 9, team: -4, budget: -10, quality: -3}, 'Теперь больше людей переключаются между незавершёнными задачами.')),
@@ -245,8 +248,8 @@ const CPOSIM = (() => {
       answer('Послушать реальные обращения', {value: 9, team: 5, budget: -2, quality: 3}, 'Стало понятно, почему небольшая ошибка людям важнее новой панели.'),
       answer('Сохранить план без отвлечений', {value: 4, team: -3, budget: 2, quality: -2}, 'План не изменился. Отвечать на обращения всё ещё поддержке.')),
     card('automation', 'dev', 'Повторяемость', 'Каждый релиз руками', 'Релиз запускается по инструкции из двадцати шагов. Последние два раза один шаг пропустили.',
-      answer('Автоматизировать повторяемое', {value: -2, team: 8, budget: -6, quality: 12}, 'Релизы стали тише, а ошибки перестали зависеть от памяти человека.'),
-      answer('Добавить чеклист к инструкции', {value: 4, team: -3, budget: 3, quality: -5}, 'В инструкции появился двадцать первый шаг: прочитать чеклист.')),
+      answer('Автоматизировать релиз целиком', {value: -5, team: 5, budget: -7, quality: 12}, 'Релизы стали тише, а ошибки перестали зависеть от памяти человека. Спринт ушёл на сборочную машину.', {after: 4, effects: {value: 7, budget: 5}, text: 'Автоматизация окупилась: релизы стали выходить вдвое быстрее, и новых ошибок в них стало меньше.'}),
+      answer('Сократить инструкцию и закрепить шаг', {value: 5, team: -1, budget: 3, quality: -3}, 'Инструкция стала короче. Пропущенный шаг по-прежнему зависит от того, кто релизит.')),
     card('positioning', 'sales', 'Ценность', 'Мы продукт для всех?', 'На главной написано «универсальная платформа». На встречах каждый слышит что-то своё.',
       answer('Назвать один главный сценарий', {value: 12, team: 4, budget: -3, quality: 3}, 'Часть встреч отменили. На остальных стало понятнее, за что платить.'),
       answer('Добавить ещё больше возможностей', {value: 6, team: -4, budget: -7, quality: -4}, 'Список возможностей вырос. Причина покупки не прояснилась.')),
@@ -273,14 +276,26 @@ const CPOSIM = (() => {
   }
   function createGame(seed = Date.now() >>> 0, scenarioId = null) {
     const scenario = scenarios.find(item => item.id === scenarioId);
+    const deck = scenario ? [...scenario.deck] : shuffled(seed);
+    const flips = {};
+    if (!scenario) {
+      let randomState = seed >>> 0;
+      const random = () => { randomState = (Math.imul(randomState, 22695477) + 1) >>> 0; return randomState / 4294967296; };
+      for (const id of deck) flips[id] = random() < 0.5;
+    }
     return {
-      seed, scenarioId, turn: 0, status: scenario?.finished ? 'lost' : 'playing',
+      seed, scenarioId, turn: 0, status: scenario?.finished ? 'lost' : 'playing', flips,
       resources: {...(scenario?.initial || {value: 48, team: 60, budget: 68, quality: 62})},
-      deck: scenario ? [...scenario.deck] : shuffled(seed), pending: [], history: [],
+      deck, pending: [], history: [],
       ending: scenario?.finished ? 'budget' : null
     };
   }
-  function currentCard(state) { return state.status === 'playing' ? cards.find(item => item.id === state.deck[state.turn]) : null; }
+  function currentCard(state) {
+    if (state.status !== 'playing') return null;
+    const base = cards.find(item => item.id === state.deck[state.turn]);
+    if (!base || !state.flips?.[base.id]) return base;
+    return {...base, choices: [base.choices[1], base.choices[0]]};
+  }
   function decide(state, side) {
     const active = currentCard(state);
     if (!active || (side !== 0 && side !== 1)) return state;
@@ -322,8 +337,12 @@ const endingCopy = {
 };
 function signed(number) { return number > 0 ? `+${number}` : String(number); }
 function effectHint(choice) {
-  const hints = Object.entries(choice.effects).filter(([, value]) => value).map(([key, value]) => `${CPOSIM.names[key]} ${value > 0 ? '↑' : '↓'}`);
-  return hints.join(' · ') + (choice.later ? ' · обещание' : '');
+  const strength = value => Math.abs(value) >= 9 ? 3 : Math.abs(value) >= 4 ? 2 : 1;
+  const affected = Object.entries(choice.effects).filter(([, value]) => value);
+  const groups = affected.map(([key, value]) => `<span class="dot-group">${CPOSIM.names[key]} <span class="dots" aria-hidden="true">${'●'.repeat(strength(value))}</span></span>`);
+  if (choice.later) groups.push('<span class="dot-group">обещание</span>');
+  const spoken = `Затронуто: ${affected.map(([key, value]) => `${CPOSIM.names[key]}, сила ${strength(value)} из 3`).join('; ')}. Направление скрыто.${choice.later ? ' Будет отложенное последствие.' : ''}`;
+  return `${groups.join('')}<span class="sr-only" style="position:absolute">${spoken}</span>`;
 }
 function portrait(person) {
   const glasses = ['dev', 'analyst'].includes(person);
@@ -355,7 +374,7 @@ function render() {
     $('person-role').textContent = role; $('person-name').textContent = name;
     $('card-category').textContent = active.category; $('card-title').textContent = active.title; $('card-text').textContent = active.text;
     $('left-label').textContent = active.choices[0].label; $('right-label').textContent = active.choices[1].label;
-    $('left-hint').textContent = effectHint(active.choices[0]); $('right-hint').textContent = effectHint(active.choices[1]);
+    $('left-hint').innerHTML = effectHint(active.choices[0]); $('right-hint').innerHTML = effectHint(active.choices[1]);
   } else {
     const [title, text] = endingCopy[state.ending];
     $('ending-grade').textContent = state.status === 'won' ? 'УСТОЙЧИВЫЙ РЕЛИЗ' : state.status === 'mixed' ? 'ЕСТЬ ЧТО ПЕРЕСМОТРЕТЬ' : 'ПАРТИЯ ЗАВЕРШЕНА';
