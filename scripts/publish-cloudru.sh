@@ -33,12 +33,18 @@ if [ "$mode" = "check" ]; then
   url="${CRU_SITE%/}/index.html"
   echo "Проверяю $url"
   headers="$(curl -sS -D- -o /tmp/cposim-published.html --max-time 20 "$url")"
-  status="$(printf '%s' "$headers" | head -1)"
+  status_line="$(printf '%s' "$headers" | head -1)"
+  code="$(printf '%s' "$status_line" | awk '{print $2}')"
   ctype="$(printf '%s' "$headers" | grep -i '^content-type:' | head -1)"
   size="$(wc -c < /tmp/cposim-published.html | tr -d ' ')"
-  echo "Ответ: $status"
+  echo "Ответ: $status_line"
   echo "${ctype:-Content-Type: не указан}"
   echo "Размер: $size байт"
+  if [ "$code" != "200" ]; then
+    echo "Итог: сервер ответил $code. Файл не найден или доступ закрыт." >&2
+    echo "Проверьте, что index.html загружен, а чтение объектов разрешено всем." >&2
+    exit 3
+  fi
   if printf '%s' "$ctype" | grep -qi 'text/html'; then
     echo "Итог: страница отдаётся как HTML, браузер её покажет."
   else
