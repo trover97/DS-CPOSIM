@@ -18,12 +18,22 @@ SOURCE="$ROOT/prototypes/CPOSIM/index.html"
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/cposim/cloudru.env"
 
 if [ -f "$CONFIG" ]; then
+  # Значения из окружения главнее файла: так можно разово указать другое имя бакета.
+  _bucket="${CRU_BUCKET:-}" _key="${CRU_KEY_ID:-}" _secret="${CRU_SECRET:-}" _site="${CRU_SITE:-}"
   # shellcheck disable=SC1090
   . "$CONFIG"
+  [ -n "$_bucket" ] && CRU_BUCKET="$_bucket"
+  [ -n "$_key" ] && CRU_KEY_ID="$_key"
+  [ -n "$_secret" ] && CRU_SECRET="$_secret"
+  [ -n "$_site" ] && CRU_SITE="$_site"
+  unset _bucket _key _secret _site
 fi
 
 mode="publish"
-[ "${1:-}" = "--check" ] && mode="check"
+case "${1:-}" in
+  --check) mode="check" ;;
+  --diag) mode="diag" ;;
+esac
 
 if [ "$mode" = "check" ]; then
   if [ -z "${CRU_SITE:-}" ]; then
@@ -55,6 +65,26 @@ if [ "$mode" = "check" ]; then
   exit 0
 fi
 
+if [ "$mode" = "diag" ]; then
+  for name in CRU_BUCKET CRU_KEY_ID CRU_SECRET; do
+    if [ -n "${!name:-}" ]; then echo "$name: задана"; else echo "$name: ПУСТО"; fi
+  done
+  case "${CRU_KEY_ID:-}" in
+    *:*) echo "формат ключа: две части через двоеточие, ок" ;;
+    *) echo "формат ключа: НЕТ двоеточия, облако может ответить missing tenant id" ;;
+  esac
+  export RCLONE_CONFIG_CRU_TYPE=s3
+  export RCLONE_CONFIG_CRU_PROVIDER=Other
+  export RCLONE_CONFIG_CRU_ENDPOINT=https://s3.cloud.ru
+  export RCLONE_CONFIG_CRU_ACCESS_KEY_ID="$CRU_KEY_ID"
+  export RCLONE_CONFIG_CRU_SECRET_ACCESS_KEY="$CRU_SECRET"
+  echo "=== path-style, регион ru-central-1:"
+  rclone lsd cru: --s3-region=ru-central-1 --contimeout 15s 2>&1 | tail -4
+  echo "=== virtual-host, регион ru-central-1:"
+  rclone lsd cru: --s3-region=ru-central-1 --s3-force-path-style=false --contimeout 15s 2>&1 | tail -4
+  exit 0
+fi
+
 missing=()
 for name in CRU_BUCKET CRU_KEY_ID CRU_SECRET; do
   [ -n "${!name:-}" ] || missing+=("$name")
@@ -76,20 +106,47 @@ export RCLONE_CONFIG_CRU_PROVIDER=Other
 export RCLONE_CONFIG_CRU_ENDPOINT=https://s3.cloud.ru
 export RCLONE_CONFIG_CRU_ACCESS_KEY_ID="$CRU_KEY_ID"
 export RCLONE_CONFIG_CRU_SECRET_ACCESS_KEY="$CRU_SECRET"
-# Регион не задаём: если облако потребует его для подписи, добавьте в файл ключей
-# строку CRU_REGION=<значение из панели> и раскомментируйте следующую строку.
-# export RCLONE_CONFIG_CRU_REGION="${CRU_REGION:-}"
+
+# Идентификатор ключа cloud.ru требует вид <tenant_id>:<key_id>.
+# Без первой половины облако отвечает InvalidAccessKeyId.
+case "$CRU_KEY_ID" in
+  *:*) ;;
+  *) echo "Ключ без идентификатора арендатора. Нужен вид <tenant_id>:<key_id>." >&2; exit 1 ;;
+esac
+
+# Тип содержимого выставляется явно. Без этого облако отдаёт HTML как поток байтов,
+# и браузер скачивает файл вместо того, чтобы показать игру.
+# В облаке у бакета два имени: служебное (имя в хранилище) и публичное доменное.
+# Публичное вида cposim.s3.cloud.ru, служебное может быть другим. Для загрузки нужно
+# служебное, поэтому сверяем его со списком и при единственном бакете подставляем сами.
+REGION="${CRU_REGION:-ru-central-1}"
+available="$(rclone lsf --dirs-only "cru:" --s3-region="$REGION" --contimeout 20s 2>/dev/null | sed 's:/$::')"
+if [ -n "$available" ] && ! printf '%s\n' "$available" | grep -qx "$CRU_BUCKET"; then
+  count="$(printf '%s\n' "$available" | grep -c .)"
+  if [ "$count" = "1" ]; then
+    echo "Бакета ${CRU_BUCKET} нет в хранилище, там один бакет: $available. Использую его как служебное имя." >&2
+    CRU_BUCKET="$available"
+  else
+    echo "Бакета ${CRU_BUCKET} нет. Доступны: $(printf '%s' "$available" | tr '\n' ' ')" >&2
+    echo "Укажите служебное имя в CRU_BUCKET. Публичное доменное имя для загрузки не подходит." >&2
+    exit 1
+  fi
+fi
 
 # Тип содержимого выставляется явно. Без этого облако отдаёт HTML как поток байтов,
 # и браузер скачивает файл вместо того, чтобы показать игру.
 rclone copyto "$SOURCE" "cru:$CRU_BUCKET/index.html" \
   --s3-no-check-bucket \
+  --s3-region="$REGION" \
   --header-upload "Content-Type: text/html; charset=utf-8" \
   --header-upload "Cache-Control: public, max-age=300" \
   --stats-one-line
 
 echo
 echo "Файл загружен в бакет $CRU_BUCKET."
-echo "Адрес сайта: https://<доменное_имя_бакета>.s3-website.cloud.ru"
-echo "Доменное имя бакета смотрите в панели, оно не всегда совпадает с именем бакета."
-echo "Проверить, что страница отдаётся как HTML: bash scripts/publish-cloudru.sh --check"
+if [ -n "${CRU_SITE:-}" ]; then
+  echo "Адрес сайта: ${CRU_SITE%/}"
+  echo "Проверить: bash scripts/publish-cloudru.sh --check"
+else
+  echo "Публичный адрес сайта смотрите в панели: свойства бакета, доменное имя."
+fi
