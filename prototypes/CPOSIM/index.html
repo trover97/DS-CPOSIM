@@ -51,7 +51,11 @@
     .fill { background: var(--accent); height: 100%; border-radius: 0 4px 4px 0; }
     .resource-note { min-height: 20px; font-size: 11px; color: var(--muted); }
     .game-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); gap: 22px; align-items: start; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; touch-action: pan-y; }
+    .card-slot { position: relative; padding-bottom: 12px; }
+    .deck { position: absolute; top: 10px; left: 10px; right: 10px; bottom: 0; border-radius: 18px; background: var(--raised); border: 1px solid var(--line); }
+    .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; touch-action: pan-y; transform-origin: 50% 64%; }
+    .card.is-swiping { cursor: grabbing; }
+    body.is-dragging { user-select: none; -webkit-user-select: none; }
     .card-top { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border-bottom: 1px solid var(--line); }
     .portrait { width: 90px; height: 96px; flex: 0 0 90px; }
     .person-role { color: var(--muted); font-size: 12px; }
@@ -59,8 +63,12 @@
     .card-body { padding: 24px; min-height: 210px; }
     .card-body p { color: var(--muted); font-size: 17px; }
     .turn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; color: var(--muted); font-size: 12px; }
-    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .choice { text-align: left; min-height: 112px; padding: 16px; background: var(--surface); }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+    .choice { text-align: left; min-height: 112px; padding: 16px 18px; background: var(--surface); border: 0; border-radius: 0; }
+    .choice:hover { background: var(--raised); box-shadow: inset 0 0 0 1px var(--accent); }
+    .choice:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--accent); }
+    .card.is-swiping .choice:not(.is-aimed) { opacity: .55; }
+    .choice.is-aimed { background: var(--raised); box-shadow: inset 0 0 0 2px var(--accent); }
     .choice small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .08em; margin-bottom: 8px; }
     .choice span { font-weight: 600; line-height: 1.3; display: block; }
     .choice .effect-hint { font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -96,8 +104,11 @@
       .brand small { display: none; } .game-layout { grid-template-columns: 1fr; }
       .resources { grid-template-columns: repeat(2, 1fr); gap: 8px; }
       .card-top { padding: 16px; gap: 12px; } .card-body { padding: 18px; min-height: 180px; }
-      .choice { padding: 12px; font-size: 14px; } .portrait { width: 72px; flex-basis: 72px; }
+      .choice { padding: 12px 10px; font-size: 13px; min-height: 96px; }
+      .choice .effect-hint { font-size: 10px; gap: 3px 8px; margin-top: 8px; }
+      .portrait { width: 72px; flex-basis: 72px; }
       .side { padding: 16px; } .resource { padding: 12px; }
+      .deck { top: 8px; left: 6px; right: 6px; }
     }
     @media (forced-colors: active) { .fill { background: Highlight; } .track { border: 1px solid CanvasText; } }
     @media print { button, .help-line, header .theme { display: none; } .fill { background: repeating-linear-gradient(45deg, #222 0 2px, #fff 2px 5px); } }
@@ -129,15 +140,18 @@
     <div class="game-layout">
       <div>
         <div class="turn-row"><span id="turn"></span><span id="mode"></span></div>
-        <article id="card" class="card" aria-labelledby="card-title" tabindex="-1">
-          <div class="card-top"><div id="portrait" class="portrait" aria-hidden="true"></div><div><div id="person-role" class="person-role"></div><div id="person-name" class="person-name"></div></div></div>
-          <div class="card-body"><p id="card-category" class="eyebrow"></p><h2 id="card-title"></h2><p id="card-text"></p></div>
-        </article>
-        <div class="choices" id="choices">
-          <button type="button" class="choice" id="left"><small>← ЛЕВОЕ РЕШЕНИЕ</small><span id="left-label"></span><span id="left-hint" class="effect-hint"></span></button>
-          <button type="button" class="choice" id="right"><small>ПРАВОЕ РЕШЕНИЕ →</small><span id="right-label"></span><span id="right-hint" class="effect-hint"></span></button>
+        <div class="card-slot" id="card-slot">
+          <div class="deck" id="deck" aria-hidden="true"></div>
+          <article id="card" class="card" aria-labelledby="card-title" tabindex="-1">
+            <div class="card-top"><div id="portrait" class="portrait" aria-hidden="true"></div><div><div id="person-role" class="person-role"></div><div id="person-name" class="person-name"></div></div></div>
+            <div class="card-body"><p id="card-category" class="eyebrow"></p><h2 id="card-title"></h2><p id="card-text"></p></div>
+            <div class="choices" id="choices">
+              <button type="button" class="choice" id="left"><small>← ЛЕВОЕ РЕШЕНИЕ</small><span id="left-label"></span><span id="left-hint" class="effect-hint"></span></button>
+              <button type="button" class="choice" id="right"><small>ПРАВОЕ РЕШЕНИЕ →</small><span id="right-label"></span><span id="right-hint" class="effect-hint"></span></button>
+            </div>
+          </article>
         </div>
-        <p id="play-help" class="help-line">Нажми ответ, используй ← / → или смахни карточку. Точные последствия появятся после выбора.</p>
+        <p id="play-help" class="help-line">Тяни карточку в сторону, нажми ответ или используй ← / →. Точные последствия появятся после выбора.</p>
         <section id="ending" class="ending" hidden aria-labelledby="ending-title" tabindex="-1">
           <div id="ending-grade" class="grade"></div><h2 id="ending-title"></h2><p id="ending-text" class="muted"></p>
           <button type="button" class="primary" id="restart">Ещё одна партия</button>
@@ -366,6 +380,7 @@ function render() {
   $('turn').textContent = `Решение ${Math.min(state.turn + (active ? 1 : 0), state.deck.length)} из ${state.deck.length} · спринт ${Math.min(Math.floor(state.turn / 4) + 1, Math.ceil(state.deck.length / 4))}`;
   $('mode').textContent = state.scenarioId ? 'Управляемый пример' : 'Свободная партия';
   $('card').hidden = !active; $('choices').hidden = !active; $('play-help').hidden = !active;
+  $('deck').hidden = !active;
   $('left').disabled = !active; $('right').disabled = !active;
   $('ending').hidden = Boolean(active);
   if (active) {
@@ -409,16 +424,18 @@ function choose(side) {
 }
 function start() {
   state = CPOSIM.createGame(); guidedStep = 0;
+  resetCard(); busy = false;
   for (const tab of $('tabs').children) tab.setAttribute('aria-selected', 'false');
   $('scenario-description').textContent = 'Идёт свободная партия. Выбор примера перезапустит её в известном состоянии.';
-  render(); $('card').focus(); announce('Новая партия. Ресурсы и все обещания сброшены.');
+  render(); enterCard(); $('card').focus(); announce('Новая партия. Ресурсы и все обещания сброшены.');
 }
 function selectScenario(id) {
   const scenario = CPOSIM.scenarios.find(item => item.id === id);
   state = CPOSIM.createGame(42, id); guidedStep = 0;
+  resetCard(); busy = false;
   for (const tab of $('tabs').children) tab.setAttribute('aria-selected', String(tab.dataset.scenario === id));
   $('scenario-description').textContent = scenario.description;
-  render(); announce(`Пример: ${scenario.name}. ${scenario.description}`);
+  render(); enterCard(); announce(`Пример: ${scenario.name}. ${scenario.description}`);
 }
 function updateGuidedButton() {
   const scenario = CPOSIM.scenarios.find(item => item.id === state?.scenarioId);
@@ -430,7 +447,7 @@ function updateGuidedButton() {
   button.textContent = active ? `Шаг ${guidedStep + 1}: ${active.choices[side].label}` : 'Попробовать выбрать после завершения';
 }
 $('start').addEventListener('click', start); $('restart').addEventListener('click', start);
-$('left').addEventListener('click', () => choose(0)); $('right').addEventListener('click', () => choose(1));
+$('left').addEventListener('click', () => playChoice(0)); $('right').addEventListener('click', () => playChoice(1));
 $('theme').addEventListener('click', () => { const dark = document.documentElement.dataset.theme === 'dark'; document.documentElement.dataset.theme = dark ? 'light' : 'dark'; $('theme').textContent = dark ? 'Тёмная тема' : 'Светлая тема'; });
 for (const scenario of CPOSIM.scenarios) {
   const tab = document.createElement('button'); tab.type = 'button'; tab.role = 'tab'; tab.setAttribute('aria-controls', 'scenario-panel'); tab.setAttribute('aria-selected', 'false'); tab.dataset.scenario = scenario.id; tab.textContent = scenario.name;
@@ -444,13 +461,151 @@ $('guided-step').addEventListener('click', () => {
 });
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat || !state || state.status !== 'playing') return;
-  if (event.target.closest('[role="tablist"]')) return;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); choose(event.key === 'ArrowLeft' ? 0 : 1); }
+  if (event.target instanceof Element && event.target.closest('[role="tablist"]')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); playChoice(event.key === 'ArrowLeft' ? 0 : 1); }
 });
-let gesture = null;
-$('card').addEventListener('pointerdown', event => { if (event.isPrimary && event.button === 0) gesture = {x: event.clientX, y: event.clientY}; });
-$('card').addEventListener('pointerup', event => { if (!gesture) return; const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y; gesture = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) choose(dx < 0 ? 0 : 1); });
-$('card').addEventListener('pointercancel', () => { gesture = null; });
+/* Смахивание: решение принимается по проекции «смещение плюс скорость на 200 мс вперёд». */
+/* Смахивание: обычный порог |dx| >= max(72, 0.30W); быстрый флик - |dx| >= 0.12W при скорости от 0.55 px/мс.
+   Направление берётся по текущему смещению, а не по знаку скорости: если игрок вернул карточку, решение не должно остаться. */
+const cardEl = $('card'), slotEl = $('card-slot');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const SWIPE = {
+  start: 8, ratio: 1.25, commit: 0.30, minCommit: 72, flick: 0.12, flickSpeed: 0.55,
+  rotate: 12, rotateBase: 0.65, tilt: 0.08, tiltMin: -8, tiltMax: 12, scale: 0.02,
+  fly: 240, back: 260, enter: 220
+};
+let drag = null, busy = false, dragEndedAt = 0, widthAtStart = 600;
+function setAim(side) { $('left').classList.toggle('is-aimed', side === 0); $('right').classList.toggle('is-aimed', side === 1); }
+function clearAim() { $('left').classList.remove('is-aimed'); $('right').classList.remove('is-aimed'); cardEl.classList.remove('is-swiping'); document.body.classList.remove('is-dragging'); }
+function resetCard() {
+  /* Гасим незавершённую анимацию: её таймер не должен применить выбор к новой партии. */
+  animationGeneration++;
+  busy = false;
+  drag = null;
+  if (typeof cardEl.getAnimations === 'function') for (const item of cardEl.getAnimations()) item.cancel();
+  cardEl.style.transform = '';
+  cardEl.style.opacity = '';
+  clearAim();
+}
+function cardWidth() { return slotEl.clientWidth || 600; }
+function applyDrag(dx, dy) {
+  const width = widthAtStart;
+  const rotation = Math.max(-SWIPE.rotate, Math.min(SWIPE.rotate, SWIPE.rotate * dx / (SWIPE.rotateBase * width)));
+  const shift = Math.min(Math.abs(dx) / (width * 0.5), 1);
+  const tilt = Math.max(SWIPE.tiltMin, Math.min(SWIPE.tiltMax, dy * SWIPE.tilt));
+  cardEl.style.transform = `translate(${dx}px, ${tilt}px) rotate(${rotation}deg) scale(${1 - shift * SWIPE.scale})`;
+}
+/* Каждый вызов получает номер поколения: старый таймер не должен доделывать поверх нового жеста.
+   Кадр с transform: null означает «от текущего положения карточки».
+   Завершение ведёт таймер: в фоновой вкладке кадры не идут, и onfinish можно не дождаться. */
+let animationGeneration = 0;
+function animateCard(from, to, duration, easing, finish) {
+  const generation = ++animationGeneration;
+  const style = getComputedStyle(cardEl);
+  const start = style.transform, startOpacity = style.opacity;
+  cardEl.style.transform = '';
+  cardEl.style.opacity = '';
+  const done = () => {
+    if (generation !== animationGeneration) return;
+    clearTimeout(timer);
+    cardEl.style.transform = '';
+    cardEl.style.opacity = '';
+    if (typeof cardEl.getAnimations === 'function') for (const item of cardEl.getAnimations()) item.cancel();
+    if (finish) finish();
+  };
+  const timer = setTimeout(done, duration);
+  if (reduceMotion.matches || typeof cardEl.animate !== 'function') { done(); return; }
+  cardEl.animate(
+    [{transform: from.transform === null ? start : from.transform, opacity: from.opacity === null ? startOpacity : from.opacity},
+     {transform: to.transform, opacity: to.opacity}],
+    {duration, easing, fill: 'forwards'}
+  );
+  return done;
+}
+function snapBack() {
+  animateCard({transform: null, opacity: 1}, {transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1}, SWIPE.back, 'cubic-bezier(.2,.8,.2,1)', null);
+}
+function enterCard() {
+  animateCard({transform: 'translateY(12px) scale(.98)', opacity: 0}, {transform: 'translateY(0px) scale(1)', opacity: 1}, SWIPE.enter, 'cubic-bezier(.2,.8,.2,1)', null);
+}
+/* Блокировка держится весь цикл «улёт плюс прилёт»: повторные смахивания в это время игнорируются, а не копятся. */
+function playChoice(side) {
+  if (!state || state.status !== 'playing' || busy) return;
+  const direction = side === 0 ? -1 : 1;
+  busy = true; clearAim();
+  const width = cardWidth();
+  dragEndedAt = performance.now();
+  animateCard(
+    {transform: null, opacity: 1},
+    {transform: `translateX(${direction * (width * 1.2 + 24)}px) rotate(${direction * 16}deg)`, opacity: 0},
+    SWIPE.fly, 'cubic-bezier(.36,.07,.66,.99)',
+    () => {
+      choose(side);
+      if (state && state.status === 'playing') {
+        enterCard();
+        setTimeout(() => { busy = false; }, SWIPE.enter);
+      } else {
+        busy = false;
+      }
+    }
+  );
+}
+cardEl.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || !state || state.status !== 'playing' || busy) return;
+  widthAtStart = cardWidth();
+  drag = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, active: false, samples: []};
+});
+cardEl.addEventListener('pointermove', event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  const now = performance.now();
+  drag.samples.push({x: event.clientX, t: now});
+  while (drag.samples.length > 2 && now - drag.samples[0].t > 80) drag.samples.shift();
+  drag.dx = dx; drag.dy = dy;
+  if (!drag.active) {
+    if (Math.abs(dx) < SWIPE.start) return;
+    /* Вертикаль победила до активации: жест целиком отдаём прокрутке страницы. */
+    if (Math.abs(dx) <= Math.abs(dy) * SWIPE.ratio) { drag = null; return; }
+    drag.active = true;
+    cardEl.classList.add('is-swiping');
+    document.body.classList.add('is-dragging');
+    cardEl.style.transform = '';
+    try { cardEl.setPointerCapture(event.pointerId); } catch (error) { /* захват недоступен, жест всё равно работает */ }
+  }
+  event.preventDefault();
+  applyDrag(dx, dy);
+  setAim(dx < 0 ? 0 : 1);
+});
+function dragSpeed() {
+  if (!drag || drag.samples.length < 2) return 0;
+  const first = drag.samples[0], last = drag.samples.at(-1);
+  const dt = last.t - first.t;
+  /* Пауза перед отпусканием обнуляет скорость: иначе старая выборка даёт ложный флик. */
+  if (dt < 8 || performance.now() - last.t > 100) return 0;
+  return (last.x - first.x) / dt;
+}
+function endDrag(event) {
+  if (!drag || (event && event.pointerId !== drag.id)) return;
+  const active = drag.active;
+  if (!active) { drag = null; return; }
+  const dx = drag.dx;
+  const speed = dragSpeed();
+  const width = widthAtStart;
+  const side = dx < 0 ? 0 : 1;
+  const normalHit = Math.abs(dx) >= Math.max(SWIPE.minCommit, width * SWIPE.commit);
+  const flickHit = Math.abs(dx) >= width * SWIPE.flick && Math.abs(speed) >= SWIPE.flickSpeed && Math.sign(speed) === Math.sign(dx);
+  drag = null; dragEndedAt = performance.now(); clearAim();
+  if (normalHit || flickHit) playChoice(side);
+  else snapBack();
+}
+cardEl.addEventListener('pointerup', endDrag);
+cardEl.addEventListener('pointercancel', () => { if (!drag) return; const active = drag.active; drag = null; dragEndedAt = performance.now(); clearAim(); if (active) snapBack(); });
+window.addEventListener('resize', () => { if (drag && drag.active) { drag = null; clearAim(); snapBack(); } });
+/* Подавляется только клик, ставший продолжением этого же перетаскивания. */
+cardEl.addEventListener('click', event => {
+  if (performance.now() - dragEndedAt > 500) return;
+  event.preventDefault(); event.stopPropagation();
+}, true);
 </script>
 </body>
 </html>
