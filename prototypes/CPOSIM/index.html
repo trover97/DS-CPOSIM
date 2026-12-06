@@ -666,7 +666,7 @@ function portrait(person, mood = 'neutral') {
   const hairBack = {
     client:  `<path d="M132 152V82C132 42 228 42 228 82V152C212 162 148 162 132 152Z" fill="${t.hair}"/>`,
     dev:     `<path d="M140 94C140 50 220 50 220 94Z" fill="${t.hair}"/>`,
-    boss:    `<path d="M144 86C144 52 216 52 216 86Z" fill="${t.hair}"/>`,
+    boss:    `<path d="M142 96C142 52 218 52 218 96Z" fill="${t.hair}"/>`,
     design:  `<path d="M130 132C126 62 156 44 180 44C212 44 234 66 230 124Z" fill="${t.hair}"/><circle cx="222" cy="64" r="16" fill="${t.hair}"/>`,
     sales:   `<path d="M134 146C132 70 150 46 180 46C210 46 228 70 226 146Z" fill="${t.hair}"/>`,
     analyst: `<path d="M142 90C142 52 218 52 218 90Z" fill="${t.hair}"/>`,
@@ -676,7 +676,7 @@ function portrait(person, mood = 'neutral') {
   const hairFront = {
     client:  `<path d="M142 82C154 58 206 58 218 82C204 72 170 68 142 82Z" fill="${t.hair}"/>`,
     dev:     `<path d="M142 84C148 54 202 52 218 78C198 68 172 78 142 84Z" fill="${t.hair}"/>`,
-    boss:    `<path d="M146 78C156 58 204 58 214 78C198 68 162 68 146 78Z" fill="${t.hair}"/><path d="M144 86l4 10M216 86l-4 10" stroke="#9e978e" stroke-width="3" stroke-linecap="round"/>`,
+    boss:    `<path d="M145 86C146 58 170 50 194 54C208 56 216 68 215 86C202 72 162 70 145 86Z" fill="${t.hair}"/>`,
     design:  `<path d="M140 84C152 52 204 50 220 82C196 66 164 84 140 84Z" fill="${t.hair}"/>`,
     sales:   `<path d="M142 82C156 54 208 56 218 86C200 68 168 68 142 82Z" fill="${t.hair}"/>`,
     analyst: `<path d="M144 82C154 54 208 54 216 82C196 70 166 72 144 82Z" fill="${t.hair}"/>`,
@@ -701,7 +701,7 @@ function portrait(person, mood = 'neutral') {
       : '';
 
   const beard = person === 'boss'
-    ? `<path d="M150 120C152 146 208 146 210 120C200 132 160 132 150 120Z" fill="${t.hair}" opacity=".85"/>`
+    ? `<path d="M148 114C149 144 211 144 212 114C204 134 192 138 180 138C168 138 156 134 148 114Z" fill="${t.hair}" opacity=".55"/>`
     : '';
 
   const brows = mood === 'danger'
