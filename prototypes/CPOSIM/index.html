@@ -607,6 +607,8 @@ function updatePreview(side) {
   if (!state) return;
   if (phase !== 'choose' || state.status !== 'playing') {
     previewSide = null;
+    $('left').classList.remove('is-aimed');
+    $('right').classList.remove('is-aimed');
     $('stamp').classList.remove('show');
     return;
   }
@@ -736,7 +738,10 @@ function choose(side, skipFeedback = false) {
   if (!state) return;
   const next = CPOSIM.decide(state, side);
   if (next === state) { announce('Партия завершена. Новое решение не изменило состояние.'); return; }
-  state = next; previewSide = null; $('stamp').classList.remove('show');
+  state = next; previewSide = null;
+  $('left').classList.remove('is-aimed'); $('right').classList.remove('is-aimed');
+  $('stamp').classList.remove('show');
+  if (document.activeElement === $('left') || document.activeElement === $('right')) document.activeElement.blur();
   const last = state.history.at(-1);
   const bigHit = Object.values(last.delta).some(v => v <= -10) || last.events.length > 0;
   if (skipFeedback) {
@@ -764,7 +769,9 @@ function advanceAfterFeedback() {
     render(); $('ending').focus();
     announce($('ending-title').textContent);
   } else {
-    phase = 'choose';
+    phase = 'choose'; previewSide = null;
+    $('left').classList.remove('is-aimed'); $('right').classList.remove('is-aimed');
+    $('stamp').classList.remove('show');
     render(); enterCard(); $('card').focus();
     announce('Следующая карточка: ' + CPOSIM.currentCard(state).title);
   }
