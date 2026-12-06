@@ -137,9 +137,10 @@ fi
 # и браузер скачивает файл вместо того, чтобы показать игру.
 rclone copyto "$SOURCE" "cru:$CRU_BUCKET/index.html" \
   --s3-no-check-bucket \
+  --ignore-times \
   --s3-region="$REGION" \
   --header-upload "Content-Type: text/html; charset=utf-8" \
-  --header-upload "Cache-Control: public, max-age=300" \
+  --header-upload "Cache-Control: no-cache" \
   --stats-one-line
 
 echo
