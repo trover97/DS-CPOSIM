@@ -679,7 +679,7 @@ function portrait(person, mood = 'neutral') {
   const outfit = {
     client:  `<path d="M106 210v-30c0-34 148-34 148 0v30z" fill="${t.coat}"/><path d="M165 154l15 34 15-34z" fill="#f7f1e8"/><circle cx="158" cy="168" r="3.2" fill="${t.prop}"/><circle cx="202" cy="168" r="3.2" fill="${t.prop}"/>`,
     dev:     `<path d="M106 210v-28c0-36 148-36 148 0v28z" fill="${t.coat}"/><path d="M156 152c10 24 38 24 48 0" fill="none" stroke="${ring}" stroke-width="7" stroke-linecap="round"/><rect x="176" y="168" width="8" height="28" rx="4" fill="#2a3844" opacity=".7"/><circle cx="180" cy="196" r="2.8" fill="${t.prop}"/>`,
-    boss:    `<path d="M104 210v-28c0-38 152-38 152 0v28z" fill="${t.coat}"/><path d="M163 152l17 48 17-48z" fill="#f3efe6"/><path d="M177 156l3 44 3-44 -3-6z" fill="${ring}"/><rect x="150" y="174" width="8" height="6" rx="2" fill="${t.prop}"/>`,
+    boss:    `<path d="M104 210v-28c0-38 152-38 152 0v28z" fill="${t.coat}"/><path d="M162 152l18 48 18-48z" fill="#f3efe6"/><path d="M150 156l12-4 14 38-18-8zM210 156l-12-4-14 38 18-8z" fill="#1e1c1a"/><path d="M177 156l3 44 3-44-3-6z" fill="${ring}"/><rect x="142" y="182" width="12" height="4" rx="1.5" fill="${t.prop}"/>`,
     design:  `<path d="M108 210v-28c0-34 144-34 144 0v28z" fill="${t.coat}"/><path d="M156 154q24 22 48 0" fill="none" stroke="${t.prop}" stroke-width="6" stroke-linecap="round"/><circle cx="210" cy="182" r="6" fill="${t.prop}" opacity=".75"/><path d="M216 176h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-18z" fill="rgba(0,0,0,.28)"/>`,
     sales:   `<path d="M106 210v-30c0-34 148-34 148 0v30z" fill="${t.coat}"/><path d="M165 152l15 36 15-36z" fill="#f7f1e8"/><path d="M165 152l15 36 15-36" fill="none" stroke="${t.prop}" stroke-width="3.2"/><circle cx="208" cy="174" r="5" fill="${t.prop}"/><path d="M208 169v10" stroke="${t.hair}" stroke-width="2"/>`,
     analyst: `<path d="M106 210v-28c0-36 148-36 148 0v28z" fill="${t.coat}"/><path d="M167 154l13 22 13-22z" fill="#e8edf5"/><rect x="148" y="174" width="20" height="14" rx="2.5" fill="${ring}" opacity=".62"/><path d="M152 178h12M152 184h8" stroke="#fff" stroke-width="1.5" opacity=".5"/>`,
@@ -710,17 +710,15 @@ function portrait(person, mood = 'neutral') {
   const hairFront = {
     client:  `<path d="M145 86c12-28 58-28 70 0-14-14-42-18-70 0z" fill="${t.hair}"/><path d="M144 82q-8 24-8 44c0 0 4-2 8-8" fill="${t.hair}" opacity=".85"/>`,
     dev:     `<path d="M145 86c8-34 54-36 70-4-18-12-46-6-70 4z" fill="${t.hair}"/>`,
-    boss:    `<path d="M146 88c2-30 26-40 48-36 14 2 22 16 21 36-13-18-53-16-69 0z" fill="${t.hair}"/>`,
+    boss:    `<path d="M145 94c1-32 22-42 46-39 16 2 24 14 24 39-5-14-16-22-35-22-18 0-28 8-35 22z" fill="${t.hair}"/>`,
     design:  `<path d="M145 86c12-32 58-32 70 0-22-18-48-4-70 0z" fill="${t.hair}"/>`,
     sales:   `<path d="M145 86c14-30 56-32 70-2-18-16-52-14-70 2z" fill="${t.hair}"/>`,
     analyst: `<path d="M149 84c10-30 52-32 62-2-18-14-44-12-62 2z" fill="${t.hair}"/>`,
     support: `<path d="M145 88c8-32 54-32 70 0-16-14-54-14-70 0z" fill="${t.hair}"/>`
   }[person] || '';
 
-  // Борода Марка — солидная и аккуратная
-  const beard = person === 'boss'
-    ? `<path d="M149 120c3 20 15 30 31 30s28-10 31-30c-5 12-16 19-31 19s-26-7-31-19z" fill="${t.hair}"/>`
-    : '';
+  // Марк — чисто выбритый руководитель без нарисованной дуги на подбородке
+  const beard = '';
 
   // Layer 6: Выразительная мимика — брови, глаза, рот, нос
   const bw = t.browW;
