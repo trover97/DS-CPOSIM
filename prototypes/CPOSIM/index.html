@@ -67,11 +67,11 @@
     .meter-dot-slot { height: 14px; display: flex; align-items: center; justify-content: center; gap: 3px; margin-bottom: 2px; }
     .preview-dot {
       border-radius: 999px; background: var(--accent); display: inline-block;
-      animation: dotPop .16s ease-out;
+      animation: dotPop .14s ease-out;
     }
-    .preview-dot.s1 { width: 6px; height: 6px; opacity: .75; }
-    .preview-dot.s2 { width: 9px; height: 9px; }
-    .preview-dot.s3 { width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--accent-soft); }
+    .preview-dot.s1 { width: 7px; height: 7px; opacity: .88; }
+    .preview-dot.s2 { width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--accent-soft); }
+    .preview-dot.s3 { width: 13px; height: 13px; box-shadow: 0 0 0 3px var(--accent-soft); }
     @keyframes dotPop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
     .meter-delta {
@@ -129,7 +129,7 @@
     body.is-dragging { user-select: none; -webkit-user-select: none; }
 
     .card-top {
-      position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+      position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center;
       padding: 20px 20px 16px; border-bottom: 1px solid var(--line);
       background: linear-gradient(180deg, var(--raised) 0%, var(--surface) 100%);
     }
@@ -139,13 +139,13 @@
 
     /* Reigns stamp overlay directly on card */
     .stamp {
-      position: absolute; top: 16px; left: 16px; right: 16px; z-index: 5; pointer-events: none;
-      padding: 12px 14px; border-radius: 12px; border: 2px solid var(--accent);
-      background: var(--surface); color: var(--ink); font-weight: 700; font-size: 15px; text-align: center;
-      box-shadow: 0 10px 26px rgba(0,0,0,.38);
-      opacity: 0; transform: translateY(-6px) scale(.96); transition: opacity .14s, transform .14s;
+      position: absolute; top: 12px; left: 14px; right: 14px; z-index: 20; pointer-events: none;
+      padding: 10px 14px; border-radius: 12px; border: 2px solid var(--accent);
+      background: var(--page); color: var(--ink); font-weight: 700; font-size: 14px; text-align: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,.55);
+      opacity: 0; transform: translateY(-6px) scale(.97); transition: opacity .12s, transform .12s;
     }
-    .stamp.show { opacity: .97; transform: translateY(0) scale(1); }
+    .stamp.show { opacity: 1; transform: translateY(0) scale(1); }
     .stamp small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
     .stamp-promise { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--warn); }
 
@@ -604,7 +604,12 @@ function renderMeters(lastDelta = null) {
 }
 
 function updatePreview(side) {
-  if (phase !== 'choose' || !state || state.status !== 'playing') side = null;
+  if (!state) return;
+  if (phase !== 'choose' || state.status !== 'playing') {
+    previewSide = null;
+    $('stamp').classList.remove('show');
+    return;
+  }
   if (side !== previewSide && side !== null) playTone('aim');
   previewSide = side;
   const active = CPOSIM.currentCard(state);
