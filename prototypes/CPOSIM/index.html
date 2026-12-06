@@ -114,15 +114,21 @@
     .promise-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 
     /* Central Reigns card stage */
-    .card-stage { position: relative; padding-bottom: 14px; }
-    .deck-back {
-      position: absolute; top: 10px; left: 10px; right: 10px; bottom: 0;
-      border-radius: 20px; background: var(--raised); border: 1px solid var(--line);
+    .card-stage { position: relative; padding-bottom: 18px; }
+    .deck-back, .deck-back-2 {
+      position: absolute; border-radius: 22px; border: 1px solid var(--line); pointer-events: none;
     }
+    .deck-back { top: 10px; left: 10px; right: 10px; bottom: 6px; background: var(--raised); opacity: .9; }
+    .deck-back-2 { top: 18px; left: 20px; right: 20px; bottom: 0; background: var(--surface); opacity: .55; }
     .card {
-      position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-      overflow: hidden; box-shadow: var(--card-shadow); touch-action: pan-y; transform-origin: 50% 68%;
+      position: relative; background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px;
+      overflow: hidden; box-shadow: var(--card-shadow); touch-action: pan-y; transform-origin: 50% 70%;
     }
+    .card::after {
+      content: ""; position: absolute; inset: 6px; border-radius: 17px;
+      border: 1px solid rgba(255,255,255,.06); pointer-events: none; z-index: 6;
+    }
+    :root[data-theme="light"] .card::after { border-color: rgba(25,23,20,.08); }
     .card.is-swiping { cursor: grabbing; }
     .card.is-hit { animation: cardShake .32s ease-out; }
     @keyframes cardShake {
@@ -132,41 +138,70 @@
     }
     body.is-dragging { user-select: none; -webkit-user-select: none; }
 
+    /* Poster illustration stage at top of card */
     .card-top {
-      position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center;
-      padding: 20px 20px 16px; border-bottom: 1px solid var(--line);
-      background: linear-gradient(180deg, var(--raised) 0%, var(--surface) 100%);
+      position: relative; z-index: 1; padding: 0; border-bottom: 1px solid var(--line);
+      background: var(--role-bg, var(--raised)); overflow: hidden;
     }
-    .portrait { width: 92px; height: 96px; margin-bottom: 8px; }
-    .person-name { font-size: 17px; font-weight: 700; line-height: 1.2; }
-    .person-role { color: var(--muted); font-size: 12px; }
+    .card-meta-bar {
+      position: absolute; top: 12px; left: 14px; right: 14px; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .role-badge, .cat-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(4px);
+      background: rgba(16,15,13,.62); color: #f6f2ea; border: 1px solid rgba(255,255,255,.16);
+    }
+    :root[data-theme="light"] .role-badge, :root[data-theme="light"] .cat-badge {
+      background: rgba(251,248,241,.86); color: #1a1814; border-color: rgba(25,23,20,.14);
+    }
+    .portrait { width: 100%; height: 210px; display: block; }
+    .portrait svg { width: 100%; height: 100%; display: block; }
+    .person-strip {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+      padding: 26px 18px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(16,14,12,.78) 85%);
+      color: #f6f2ea;
+    }
+    :root[data-theme="light"] .person-strip {
+      background: linear-gradient(180deg, rgba(251,248,241,0) 0%, rgba(251,248,241,.92) 82%);
+      color: #191714;
+    }
+    .person-name { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+    .person-role { font-size: 12px; opacity: .82; font-weight: 500; }
 
-    /* Reigns stamp overlay directly on card */
+    /* Reigns angled stamp floating over upper illustration corner (keeps face clear) */
     .stamp {
-      position: absolute; top: 12px; left: 14px; right: 14px; z-index: 20; pointer-events: none;
-      padding: 10px 14px; border-radius: 12px; border: 2px solid var(--accent);
-      background: var(--page); color: var(--ink); font-weight: 700; font-size: 14px; text-align: center;
-      box-shadow: 0 10px 26px rgba(0,0,0,.55);
-      opacity: 0; transform: translateY(-6px) scale(.97); transition: opacity .12s, transform .12s;
+      position: absolute; top: 12px; z-index: 20; pointer-events: none; max-width: 74%;
+      padding: 9px 13px; border-radius: 12px; border: 2px solid var(--accent);
+      background: var(--page); color: var(--ink); font-weight: 750; font-size: 13.5px; line-height: 1.25;
+      box-shadow: 0 12px 28px rgba(0,0,0,.55);
+      opacity: 0; transition: opacity .12s, transform .14s;
     }
-    .stamp.show { opacity: 1; transform: translateY(0) scale(1); }
-    .stamp small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
-    .stamp-promise { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--warn); }
+    .stamp.left-side { left: 16px; right: auto; text-align: left; transform: rotate(-5deg) scale(.94); }
+    .stamp.right-side { right: 16px; left: auto; text-align: right; transform: rotate(5deg) scale(.94); }
+    .stamp.show.left-side { opacity: 1; transform: rotate(-3deg) scale(1); }
+    .stamp.show.right-side { opacity: 1; transform: rotate(3deg) scale(1); }
+    .stamp small { display: block; font-size: 10px; letter-spacing: .12em; color: var(--accent); margin-bottom: 3px; text-transform: uppercase; }
+    .stamp-promise { display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 600; color: var(--warn); }
 
-    .card-body { padding: 20px 22px 18px; text-align: center; min-height: 150px; display: flex; flex-direction: column; justify-content: center; }
-    .card-body p { color: var(--muted); font-size: 16px; margin-bottom: 0; }
+    .card-body { padding: 18px 22px 18px; text-align: center; min-height: 128px; display: flex; flex-direction: column; justify-content: center; }
+    .card-body h2 { font-size: 21px; font-weight: 800; letter-spacing: -.025em; margin: 0 0 8px; }
+    .card-body p { color: var(--muted); font-size: 15.5px; line-height: 1.5; margin-bottom: 0; }
 
-    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 14px 14px; background: var(--raised); border-top: 1px solid var(--line); }
     .choice {
-      text-align: left; min-height: 88px; padding: 14px 16px; background: var(--surface);
-      border: 0; border-radius: 0; display: flex; flex-direction: column; justify-content: space-between;
+      text-align: left; min-height: 76px; padding: 11px 13px; background: var(--surface);
+      border: 1.5px solid var(--line); border-radius: 13px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: border-color .14s, background .14s, transform .12s;
     }
-    .choice:hover, .choice.is-aimed { background: var(--raised); box-shadow: inset 0 0 0 2px var(--accent); }
-    .choice:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--accent); }
-    .card.is-swiping .choice:not(.is-aimed) { opacity: .45; }
-    .choice small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .09em; margin-bottom: 6px; }
-    .choice .choice-text { font-weight: 650; line-height: 1.3; font-size: 14px; }
-    .choice .choice-tag { margin-top: 8px; font-size: 11px; color: var(--warn); font-weight: 600; }
+    .choice:hover, .choice.is-aimed { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px); }
+    .choice:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent); border-color: var(--accent); }
+    .card.is-swiping .choice:not(.is-aimed) { opacity: .4; }
+    .choice small { display: block; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .1em; margin-bottom: 4px; }
+    .choice .choice-text { font-weight: 650; line-height: 1.28; font-size: 13.5px; }
+    .choice .choice-tag { margin-top: 6px; font-size: 11px; color: var(--warn); font-weight: 600; }
 
     /* Inline consequence card (Phase 2 of turn) */
     .feedback-card {
@@ -234,12 +269,13 @@
       .shell { padding: 12px 12px 24px; }
       .brand small { display: none; }
       .meters { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .card-top { padding: 16px 14px 12px; }
-      .portrait { width: 76px; height: 80px; }
-      .card-body { padding: 16px 14px; min-height: 130px; }
-      .card-body p { font-size: 15px; }
-      .choice { padding: 12px 10px; min-height: 82px; }
-      .choice .choice-text { font-size: 13px; }
+      .portrait { height: 176px; }
+      .card-body { padding: 14px 14px; min-height: 112px; }
+      .card-body h2 { font-size: 19px; }
+      .card-body p { font-size: 14.5px; }
+      .choices { gap: 8px; padding: 10px 10px 12px; }
+      .choice { padding: 10px 10px; min-height: 70px; }
+      .choice .choice-text { font-size: 12.5px; }
       .feedback-card { padding: 18px 14px; }
       .feedback-text { font-size: 16px; }
     }
@@ -281,20 +317,26 @@
     </div>
 
     <div class="card-stage" id="card-stage">
+      <div class="deck-back-2" id="deck2" aria-hidden="true"></div>
       <div class="deck-back" id="deck" aria-hidden="true"></div>
       <article id="card" class="card" aria-labelledby="card-title" tabindex="-1">
         <div class="stamp" id="stamp" aria-hidden="true">
           <small id="stamp-dir"></small>
           <span id="stamp-text"></span>
-          <div class="stamp-promise" id="stamp-promise" hidden>Будет отложенное последствие</div>
+          <div class="stamp-promise" id="stamp-promise" hidden>⏳ будет отложенное последствие</div>
         </div>
-        <div class="card-top">
+        <div class="card-top" id="card-top">
+          <div class="card-meta-bar">
+            <span id="card-category" class="cat-badge"></span>
+            <span id="person-mood-badge" class="role-badge" hidden></span>
+          </div>
           <div id="portrait" class="portrait" aria-hidden="true"></div>
-          <div id="person-name" class="person-name"></div>
-          <div id="person-role" class="person-role"></div>
+          <div class="person-strip">
+            <div id="person-name" class="person-name"></div>
+            <div id="person-role" class="person-role"></div>
+          </div>
         </div>
         <div class="card-body">
-          <p id="card-category" class="eyebrow"></p>
           <h2 id="card-title"></h2>
           <p id="card-text"></p>
         </div>
@@ -594,21 +636,112 @@ function portraitMood(active) {
   if (state.pending.length >= 2 || (active && tenseCards.includes(active.id))) return 'tense';
   return 'neutral';
 }
+const roleThemes = {
+  client:  { bg1: '#3b2c4f', bg2: '#1f182c', accent: '#c98cf0', prop: '#f2d398', skin: '#f3d7c0', hair: '#2c1e2e', coat: '#5f3f82' },
+  dev:     { bg1: '#1d344a', bg2: '#111d29', accent: '#5db6e8', prop: '#8be0b8', skin: '#f0d2bc', hair: '#232730', coat: '#285270' },
+  boss:    { bg1: '#493121', bg2: '#231810', accent: '#e3a64b', prop: '#f5d98e', skin: '#ebd0b8', hair: '#3d3631', coat: '#2c2927' },
+  design:  { bg1: '#4a2638', bg2: '#24131c', accent: '#ef7aa6', prop: '#f5c26b', skin: '#f5d9c6', hair: '#7d2f45', coat: '#9e3e63' },
+  sales:   { bg1: '#1d4034', bg2: '#10231d', accent: '#59cf97', prop: '#f2cf72', skin: '#f0d0b8', hair: '#523420', coat: '#246b53' },
+  analyst: { bg1: '#23364d', bg2: '#131d2b', accent: '#7fa8f5', prop: '#ffd070', skin: '#f2d8c5', hair: '#2a303c', coat: '#344c73' },
+  support: { bg1: '#4d2b24', bg2: '#261512', accent: '#f08762', prop: '#ffe08a', skin: '#f1d3bd', hair: '#38241d', coat: '#8a412d' }
+};
+
 function portrait(person, mood = 'neutral') {
-  const glasses = ['dev', 'analyst'].includes(person);
-  const hair = ['design', 'sales', 'client'].includes(person);
-  const bg = mood === 'danger' ? 'var(--bad)' : 'var(--accent)';
-  const brows = mood === 'danger'
-    ? '<path d="M30 33L40 36M60 33L50 36" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
-    : mood === 'tense'
-      ? '<path d="M31 34L40 34.5M59 34L50 34.5" fill="none" stroke="var(--page)" stroke-width="1.9" stroke-linecap="round"/>'
+  const t = roleThemes[person] || roleThemes.dev;
+  const ring = mood === 'danger' ? '#e0584a' : t.accent;
+  const gradId = `g-${person}-${mood}`;
+
+  // Background geometric motifs unique per role
+  const motifs = {
+    client:  `<circle cx="62" cy="56" r="28" fill="${ring}" opacity=".14"/><rect x="272" y="42" width="46" height="58" rx="6" fill="none" stroke="${ring}" stroke-width="2" opacity=".32"/><path d="M282 58h26M282 70h18M282 82h22" stroke="${t.prop}" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>`,
+    dev:     `<path d="M46 72l-14 14 14 14M74 72l14 14-14 14M64 68l-8 36" fill="none" stroke="${ring}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><rect x="256" y="128" width="68" height="44" rx="5" fill="#0d1720" stroke="${ring}" stroke-width="2" opacity=".8"/><path d="M266 142h24M266 152h42M266 161h18" stroke="${t.prop}" stroke-width="2.5" stroke-linecap="round"/>`,
+    boss:    `<path d="M36 162L92 106M324 162L268 106" stroke="${ring}" stroke-width="1.5" opacity=".25"/><polygon points="64,48 76,68 52,68" fill="${ring}" opacity=".28"/><path d="M276 92l12-22 10 12 14-26" fill="none" stroke="${t.prop}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>`,
+    design:  `<circle cx="72" cy="76" r="24" fill="none" stroke="${ring}" stroke-width="2.5" stroke-dasharray="6 5" opacity=".5"/><rect x="272" y="54" width="32" height="32" rx="4" transform="rotate(14 288 70)" fill="${t.prop}" opacity=".28"/><circle cx="298" cy="128" r="14" fill="${ring}" opacity=".35"/>`,
+    sales:   `<path d="M48 122l20-20 14 12 24-30" fill="none" stroke="${ring}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="294" cy="72" r="22" fill="none" stroke="${t.prop}" stroke-width="2.5" opacity=".45"/><text x="294" y="79" text-anchor="middle" fill="${t.prop}" font-size="22" font-weight="800" font-family="system-ui,sans-serif" opacity=".65">%</text>`,
+    analyst: `<rect x="44" y="96" width="12" height="36" rx="3" fill="${ring}" opacity=".32"/><rect x="62" y="78" width="12" height="54" rx="3" fill="${ring}" opacity=".48"/><rect x="80" y="62" width="12" height="70" rx="3" fill="${t.prop}" opacity=".55"/><circle cx="292" cy="76" r="24" fill="none" stroke="${ring}" stroke-width="2" opacity=".32"/><path d="M292 76V52A24 24 0 0 1 314 86Z" fill="${ring}" opacity=".35"/>`,
+    support: `<rect x="42" y="62" width="54" height="34" rx="10" fill="${ring}" opacity=".28"/><path d="M56 96l-8 12 18-12" fill="${ring}" opacity=".28"/><circle cx="58" cy="79" r="3" fill="${t.prop}"/><circle cx="69" cy="79" r="3" fill="${t.prop}"/><circle cx="80" cy="79" r="3" fill="${t.prop}"/><path d="M276 66h38a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-12l-10 10v-10h-16a8 8 0 0 1-8-8V74a8 8 0 0 1 8-8z" fill="none" stroke="${t.prop}" stroke-width="2" opacity=".45"/>`
+  }[person] || '';
+
+  // Distinct hairstyles
+  const hairBack = {
+    client:  `<path d="M132 152V82C132 42 228 42 228 82V152C212 162 148 162 132 152Z" fill="${t.hair}"/>`,
+    dev:     `<path d="M140 94C140 50 220 50 220 94Z" fill="${t.hair}"/>`,
+    boss:    `<path d="M144 86C144 52 216 52 216 86Z" fill="${t.hair}"/>`,
+    design:  `<path d="M130 132C126 62 156 44 180 44C212 44 234 66 230 124Z" fill="${t.hair}"/><circle cx="222" cy="64" r="16" fill="${t.hair}"/>`,
+    sales:   `<path d="M134 146C132 70 150 46 180 46C210 46 228 70 226 146Z" fill="${t.hair}"/>`,
+    analyst: `<path d="M142 90C142 52 218 52 218 90Z" fill="${t.hair}"/>`,
+    support: `<path d="M138 98C136 52 224 52 222 98Z" fill="${t.hair}"/>`
+  }[person] || '';
+
+  const hairFront = {
+    client:  `<path d="M142 82C154 58 206 58 218 82C204 72 170 68 142 82Z" fill="${t.hair}"/>`,
+    dev:     `<path d="M142 84C148 54 202 52 218 78C198 68 172 78 142 84Z" fill="${t.hair}"/>`,
+    boss:    `<path d="M146 78C156 58 204 58 214 78C198 68 162 68 146 78Z" fill="${t.hair}"/><path d="M144 86l4 10M216 86l-4 10" stroke="#9e978e" stroke-width="3" stroke-linecap="round"/>`,
+    design:  `<path d="M140 84C152 52 204 50 220 82C196 66 164 84 140 84Z" fill="${t.hair}"/>`,
+    sales:   `<path d="M142 82C156 54 208 56 218 86C200 68 168 68 142 82Z" fill="${t.hair}"/>`,
+    analyst: `<path d="M144 82C154 54 208 54 216 82C196 70 166 72 144 82Z" fill="${t.hair}"/>`,
+    support: `<path d="M142 84C150 56 210 56 218 84C202 72 158 72 142 84Z" fill="${t.hair}"/>`
+  }[person] || '';
+
+  // Distinct outfits & role accessories
+  const outfit = {
+    client:  `<path d="M104 210V182C104 150 256 150 256 182V210Z" fill="${t.coat}"/><path d="M164 156L180 186L196 156" fill="#f7f1e8"/><circle cx="143" cy="116" r="4" fill="${t.prop}"/><circle cx="217" cy="116" r="4" fill="${t.prop}"/>`,
+    dev:     `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M158 156C166 172 194 172 202 156" fill="none" stroke="${ring}" stroke-width="4"/><path d="M170 168v24M190 168v24" stroke="#f0efec" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`,
+    boss:    `<path d="M102 210V184C102 148 258 148 258 184V210Z" fill="${t.coat}"/><path d="M162 154L180 198L198 154Z" fill="#f3efe6"/><path d="M176 158L180 196L184 158L180 152Z" fill="${ring}"/>`,
+    design:  `<path d="M106 210V184C106 152 254 152 254 184V210Z" fill="${t.coat}"/><path d="M154 154Q180 176 206 154" fill="none" stroke="${t.prop}" stroke-width="6" stroke-linecap="round"/><rect x="228" y="146" width="6" height="48" rx="3" transform="rotate(24 231 170)" fill="${t.prop}"/>`,
+    sales:   `<path d="M104 210V182C104 150 256 150 256 182V210Z" fill="${t.coat}"/><path d="M164 154L180 184L196 154" fill="none" stroke="${t.prop}" stroke-width="3.5"/><circle cx="204" cy="176" r="4.5" fill="${t.prop}"/>`,
+    analyst: `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M166 155L180 174L194 155" fill="#e8edf5"/><rect x="148" y="176" width="18" height="12" rx="2" fill="${ring}" opacity=".6"/>`,
+    support: `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M138 102C138 62 222 62 222 102" fill="none" stroke="#1c1917" stroke-width="5"/><rect x="131" y="96" width="11" height="24" rx="5" fill="#1c1917"/><rect x="218" y="96" width="11" height="24" rx="5" fill="#1c1917"/><path d="M222 118Q218 136 196 134" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/><circle cx="194" cy="134" r="3.5" fill="${t.prop}"/>`
+  }[person] || '';
+
+  const glasses = person === 'dev'
+    ? `<rect x="151" y="96" width="23" height="15" rx="4" fill="rgba(93,182,232,.14)" stroke="#1b1b1d" stroke-width="2.6"/><rect x="186" y="96" width="23" height="15" rx="4" fill="rgba(93,182,232,.14)" stroke="#1b1b1d" stroke-width="2.6"/><path d="M174 103h12" stroke="#1b1b1d" stroke-width="2.6"/>`
+    : person === 'analyst'
+      ? `<circle cx="163" cy="103" r="11" fill="rgba(127,168,245,.14)" stroke="#1b1b1d" stroke-width="2.4"/><circle cx="197" cy="103" r="11" fill="rgba(127,168,245,.14)" stroke="#1b1b1d" stroke-width="2.4"/><path d="M174 103h12" stroke="#1b1b1d" stroke-width="2.4"/>`
       : '';
-  const mouth = mood === 'danger'
-    ? '<path d="M38 56Q45 51 52 56" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
+
+  const beard = person === 'boss'
+    ? `<path d="M150 120C152 146 208 146 210 120C200 132 160 132 150 120Z" fill="${t.hair}" opacity=".85"/>`
+    : '';
+
+  const brows = mood === 'danger'
+    ? `<path d="M152 91L171 96M208 91L189 96" fill="none" stroke="#1d1a18" stroke-width="3" stroke-linecap="round"/>`
     : mood === 'tense'
-      ? '<path d="M39 54L51 54" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
-      : '<path d="M39 53Q45 57 51 53" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>';
-  return `<svg viewBox="0 0 90 96" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="96" rx="14" fill="var(--raised)"/><path d="M10 96V84C10 64 80 64 80 84V96" fill="${bg}"/><path d="M${hair ? '19 69V27Q19 7 45 7Q71 7 71 27V69' : '24 28Q24 8 45 8Q66 8 66 28'}" fill="var(--muted)"/><ellipse cx="45" cy="39" rx="22" ry="27" fill="var(--ink)"/><path d="M23 31Q22 7 45 10Q65 8 67 27Q48 18 23 31" fill="var(--line)"/>${brows}<circle cx="36" cy="39" r="${mood === 'tense' ? '1.9' : '2.2'}" fill="var(--page)"/><circle cx="54" cy="39" r="${mood === 'tense' ? '1.9' : '2.2'}" fill="var(--page)"/>${mouth}${glasses ? '<path d="M27 35H41V44H27ZM49 35H63V44H49ZM41 39H49" fill="none" stroke="var(--page)" stroke-width="2"/>' : ''}<path d="M37 64L45 78L53 64" fill="var(--ink)"/></svg>`;
+      ? `<path d="M153 93L171 94M207 93L189 94" fill="none" stroke="#1d1a18" stroke-width="2.5" stroke-linecap="round"/>`
+      : `<path d="M153 93Q162 89 171 93M189 93Q198 89 207 93" fill="none" stroke="#1d1a18" stroke-width="2.2" stroke-linecap="round"/>`;
+
+  const mouth = mood === 'danger'
+    ? `<path d="M168 131Q180 122 192 131" fill="none" stroke="#1d1a18" stroke-width="2.8" stroke-linecap="round"/>`
+    : mood === 'tense'
+      ? `<path d="M170 127L190 126" fill="none" stroke="#1d1a18" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<path d="M169 125Q180 133 191 125" fill="none" stroke="#1d1a18" stroke-width="2.6" stroke-linecap="round"/>`;
+
+  const eyeR = mood === 'tense' ? '2.8' : '3.3';
+  const dangerGlow = mood === 'danger'
+    ? `<rect width="360" height="210" fill="rgba(224,88,74,.14)"/><circle cx="180" cy="112" r="74" fill="none" stroke="#e0584a" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>`
+    : '';
+
+  return `<svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="${gradId}" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="${t.bg1}"/><stop offset="100%" stop-color="${t.bg2}"/></radialGradient></defs>
+    <rect width="360" height="210" fill="url(#${gradId})"/>
+    <circle cx="180" cy="112" r="68" fill="${ring}" opacity=".16"/>
+    ${motifs}
+    ${dangerGlow}
+    ${hairBack}
+    <rect x="167" y="138" width="26" height="24" rx="8" fill="${t.skin}"/>
+    ${outfit}
+    <ellipse cx="180" cy="104" rx="34" ry="40" fill="${t.skin}"/>
+    <circle cx="145" cy="108" r="6" fill="${t.skin}"/>
+    <circle cx="215" cy="108" r="6" fill="${t.skin}"/>
+    ${hairFront}
+    ${beard}
+    ${brows}
+    <circle cx="163" cy="104" r="${eyeR}" fill="#1a1816"/>
+    <circle cx="197" cy="104" r="${eyeR}" fill="#1a1816"/>
+    <path d="M180 106v10l4 2" fill="none" stroke="rgba(26,24,22,.32)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    ${mouth}
+    ${glasses}
+  </svg>`;
 }
 function announce(msg) { $('announcement').textContent = msg; }
 
@@ -650,6 +783,8 @@ function updatePreview(side) {
     $('stamp-dir').textContent = side === 0 ? '← ВЛЕВО' : 'ВПРАВО →';
     $('stamp-text').textContent = ch.label;
     $('stamp-promise').hidden = !ch.later;
+    $('stamp').classList.toggle('left-side', side === 0);
+    $('stamp').classList.toggle('right-side', side === 1);
     $('stamp').classList.add('show');
   } else {
     $('stamp').classList.remove('show');
@@ -738,14 +873,19 @@ function render() {
   }
 
   $('card').hidden = phase !== 'choose';
-  $('deck').hidden = phase !== 'choose';
+  $('deck').hidden = phase !== 'choose'; $('deck2').hidden = phase !== 'choose';
   $('feedback').hidden = phase !== 'feedback';
   $('ending').hidden = phase !== 'ending';
   $('play-help').hidden = phase === 'ending';
 
   if (phase === 'choose' && active) {
     const [role, name] = CPOSIM.people[active.person];
-    $('portrait').innerHTML = portrait(active.person, portraitMood(active));
+    const mood = portraitMood(active);
+    $('portrait').innerHTML = portrait(active.person, mood);
+    const mb = $('person-mood-badge');
+    if (mood === 'danger') { mb.textContent = '! На грани'; mb.hidden = false; }
+    else if (mood === 'tense') { mb.textContent = 'Напряжённо'; mb.hidden = false; }
+    else { mb.hidden = true; }
     $('person-name').textContent = name; $('person-role').textContent = role;
     $('card-category').textContent = active.category;
     $('card-title').textContent = active.title; $('card-text').textContent = active.text;
