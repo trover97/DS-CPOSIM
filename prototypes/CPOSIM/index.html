@@ -653,117 +653,123 @@ function portrait(person, mood = 'neutral') {
   const bg2 = mood === 'danger' ? '#240c10' : t.bg2;
   const gradId = `g-${person}-${mood}`;
 
-  // Layer 1: Background motifs strictly in upper zone (y < 125) so they never collide with shoulders
+  // Layer 1: Background motifs (верхняя зона y < 120, безопасно от плеч)
   const motifs = {
-    client:  `<rect x="44" y="56" width="38" height="38" rx="8" fill="none" stroke="${ring}" stroke-width="2.2" opacity=".4"/><path d="M55 75l6 6 12-13" fill="none" stroke="${t.prop}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><rect x="276" y="44" width="44" height="56" rx="6" fill="none" stroke="${ring}" stroke-width="2" opacity=".36"/><path d="M286 60h24M286 72h16M286 84h20" stroke="${t.prop}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`,
-    dev:     `<path d="M46 68l-14 14 14 14M74 68l14 14-14 14M64 64l-8 36" fill="none" stroke="${ring}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/><rect x="262" y="56" width="64" height="44" rx="6" fill="#0d1720" stroke="${ring}" stroke-width="2" opacity=".82"/><path d="M272 70h22M272 80h40M272 89h16" stroke="${t.prop}" stroke-width="2.4" stroke-linecap="round"/>`,
-    boss:    `<path d="M44 86l10-20 12 10 12-10 10 20Z" fill="none" stroke="${ring}" stroke-width="2.4" stroke-linejoin="round" opacity=".48"/><path d="M274 96l12-22 10 12 16-28" fill="none" stroke="${t.prop}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>`,
-    design:  `<circle cx="68" cy="76" r="22" fill="none" stroke="${ring}" stroke-width="2.4" stroke-dasharray="6 5" opacity=".52"/><rect x="272" y="52" width="30" height="30" rx="5" transform="rotate(14 287 67)" fill="${t.prop}" opacity=".32"/><rect x="292" y="88" width="7" height="32" rx="3.5" transform="rotate(32 295 104)" fill="${t.prop}" opacity=".75"/>`,
-    sales:   `<path d="M44 102l20-20 14 12 24-30" fill="none" stroke="${ring}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><circle cx="294" cy="74" r="22" fill="none" stroke="${t.prop}" stroke-width="2.4" opacity=".5"/><text x="294" y="81" text-anchor="middle" fill="${t.prop}" font-size="22" font-weight="800" font-family="system-ui,sans-serif" opacity=".72">%</text>`,
-    analyst: `<rect x="44" y="82" width="11" height="34" rx="3" fill="${ring}" opacity=".36"/><rect x="61" y="66" width="11" height="50" rx="3" fill="${ring}" opacity=".52"/><rect x="78" y="52" width="11" height="64" rx="3" fill="${t.prop}" opacity=".62"/><circle cx="294" cy="74" r="22" fill="none" stroke="${ring}" stroke-width="2" opacity=".36"/><path d="M294 74V52A22 22 0 0 1 314 84Z" fill="${ring}" opacity=".4"/>`,
-    support: `<rect x="40" y="58" width="52" height="32" rx="10" fill="${ring}" opacity=".3"/><path d="M54 90l-8 11 17-11" fill="${ring}" opacity=".3"/><circle cx="56" cy="74" r="3" fill="${t.prop}"/><circle cx="66" cy="74" r="3" fill="${t.prop}"/><circle cx="76" cy="74" r="3" fill="${t.prop}"/><path d="M276 60h36a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-10l-10 9v-9h-16a8 8 0 0 1-8-8V68a8 8 0 0 1 8-8z" fill="none" stroke="${t.prop}" stroke-width="2" opacity=".5"/>`
+    client:  `<circle cx="66" cy="68" r="26" fill="none" stroke="${ring}" stroke-width="2.4" opacity=".35"/><circle cx="66" cy="68" r="17" fill="none" stroke="${ring}" stroke-width="2" opacity=".25"/><path d="M58 60l8 8 16-16" fill="none" stroke="${t.prop}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/><rect x="275" y="50" width="50" height="60" rx="6" fill="rgba(0,0,0,.18)" stroke="${ring}" stroke-width="2.2" opacity=".4"/><path d="M285 65h30M285 77h22M285 89h26" stroke="${t.prop}" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>`,
+    dev:     `<path d="M42 72l-12 12 12 12M68 72l12 12-12 12M58 68l-6 32" fill="none" stroke="${ring}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/><rect x="268" y="54" width="60" height="52" rx="7" fill="#0a1419" stroke="${ring}" stroke-width="2.4" opacity=".75"/><circle cx="280" cy="68" r="3.5" fill="${t.prop}" opacity=".8"/><circle cx="292" cy="68" r="3.5" fill="${t.prop}" opacity=".8"/><circle cx="304" cy="68" r="3.5" fill="${t.prop}" opacity=".8"/><path d="M278 84h38M278 94h28" stroke="${t.prop}" stroke-width="2.8" stroke-linecap="round" opacity=".7"/>`,
+    boss:    `<path d="M46 92l12-26 14 14 14-14 12 26z" fill="${ring}" opacity=".25"/><path d="M46 92l12-26 14 14 14-14 12 26" fill="none" stroke="${ring}" stroke-width="2.6" stroke-linejoin="round" opacity=".55"/><path d="M274 102l14-28 12 16 18-36" fill="none" stroke="${t.prop}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".68"/>`,
+    design:  `<circle cx="68" cy="74" r="24" fill="none" stroke="${ring}" stroke-width="2.6" stroke-dasharray="8 6" opacity=".5"/><circle cx="68" cy="74" r="8" fill="${t.prop}" opacity=".45"/><rect x="276" y="56" width="28" height="28" rx="6" transform="rotate(18 290 70)" fill="${t.prop}" opacity=".35"/><circle cx="298" cy="94" r="11" fill="${ring}" opacity=".42"/><path d="M298 86v16M290 94h16" stroke="${t.hair}" stroke-width="2.4"/>`,
+    sales:   `<path d="M44 106l22-24 16 14 26-34" fill="none" stroke="${ring}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity=".58"/><circle cx="104" cy="62" r="5.5" fill="${ring}"/><circle cx="296" cy="72" r="26" fill="none" stroke="${t.prop}" stroke-width="2.6" opacity=".48"/><text x="296" y="82" text-anchor="middle" fill="${t.prop}" font-size="26" font-weight="800" font-family="system-ui,sans-serif" opacity=".72">%</text>`,
+    analyst: `<rect x="46" y="84" width="12" height="38" rx="3.5" fill="${ring}" opacity=".38"/><rect x="64" y="68" width="12" height="54" rx="3.5" fill="${ring}" opacity=".52"/><rect x="82" y="52" width="12" height="70" rx="3.5" fill="${t.prop}" opacity=".6"/><circle cx="296" cy="72" r="24" fill="none" stroke="${ring}" stroke-width="2.2" opacity=".36"/><path d="M296 72V46a24 24 0 0 1 22 30z" fill="${ring}" opacity=".42"/>`,
+    support: `<rect x="42" y="62" width="56" height="34" rx="12" fill="${ring}" opacity=".32"/><path d="M56 96l-10 13 20-13z" fill="${ring}" opacity=".32"/><circle cx="58" cy="79" r="3.5" fill="${t.prop}" opacity=".85"/><circle cx="70" cy="79" r="3.5" fill="${t.prop}" opacity=".85"/><circle cx="82" cy="79" r="3.5" fill="${t.prop}" opacity=".85"/><path d="M278 64h38a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9h-12l-11 11v-11h-15a9 9 0 0 1-9-9V73a9 9 0 0 1 9-9z" fill="none" stroke="${t.prop}" stroke-width="2.4" opacity=".52"/><path d="M290 80h14M290 88h8" stroke="${t.prop}" stroke-width="2" stroke-linecap="round" opacity=".5"/>`
   }[person] || '';
 
-  // Layer 2: Hair back (natural silhouettes)
+  // Layer 2: Hair back — разные объёмные силуэты
   const hairBack = {
-    client:  `<path d="M138 78C138 42 222 42 222 78L230 152Q206 160 180 154Q154 160 130 152Z" fill="${t.hair}"/>`,
-    dev:     `<path d="M140 94C140 50 220 50 220 94Z" fill="${t.hair}"/>`,
-    boss:    `<path d="M142 94C142 52 218 52 218 94Z" fill="${t.hair}"/>`,
-    design:  `<circle cx="196" cy="46" r="16" fill="${t.hair}"/><path d="M134 134C132 66 154 46 180 46C208 46 228 68 226 130Q204 142 180 138Q156 142 134 134Z" fill="${t.hair}"/>`,
-    sales:   `<path d="M134 148C134 70 150 46 180 46C210 46 226 70 226 148Q204 156 180 152Q156 156 134 148Z" fill="${t.hair}"/>`,
-    analyst: `<path d="M144 90C144 52 216 52 216 90Z" fill="${t.hair}"/>`,
-    support: `<path d="M140 96C140 54 220 54 220 96Z" fill="${t.hair}"/>`
+    client:  `<path d="M138 80c0-38 84-38 84 0l9 72q-25 10-51 4-26 6-51-4z" fill="${t.hair}"/>`,
+    dev:     `<path d="M142 96c0-48 76-48 76 0v8h-76z" fill="${t.hair}"/>`,
+    boss:    `<path d="M144 94c0-44 72-44 72 0v6h-72z" fill="${t.hair}"/>`,
+    design:  `<circle cx="198" cy="45" r="15" fill="${t.hair}"/><path d="M134 134c-2-68 20-88 46-88s48 20 46 88q-23 12-46 8-23 4-46-8z" fill="${t.hair}"/>`,
+    sales:   `<path d="M134 150c0-78 16-102 46-102s46 24 46 102q-23 10-46 6-23 4-46-6z" fill="${t.hair}"/>`,
+    analyst: `<path d="M146 92c0-42 68-42 68 0v6h-68z" fill="${t.hair}"/>`,
+    support: `<path d="M142 98c0-46 76-46 76 0v8h-76z" fill="${t.hair}"/>`
   }[person] || '';
 
-  // Layer 3: Neck & Outfits (strictly below head/face, no headset here!)
+  // Layer 3: Шея и одежда с уникальными деталями
   const outfit = {
-    client:  `<path d="M104 210V182C104 150 256 150 256 182V210Z" fill="${t.coat}"/><path d="M164 156L180 186L196 156Z" fill="#f7f1e8"/>`,
-    dev:     `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M154 154C164 176 196 176 206 154" fill="none" stroke="${ring}" stroke-width="6" stroke-linecap="round"/><path d="M170 172v20M190 172v20" stroke="#f0efec" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><circle cx="170" cy="193" r="2.2" fill="${t.prop}"/><circle cx="190" cy="193" r="2.2" fill="${t.prop}"/>`,
-    boss:    `<path d="M102 210V184C102 148 258 148 258 184V210Z" fill="${t.coat}"/><path d="M162 154L180 198L198 154Z" fill="#f3efe6"/><path d="M176 158L180 196L184 158L180 152Z" fill="${ring}"/>`,
-    design:  `<path d="M106 210V184C106 152 254 152 254 184V210Z" fill="${t.coat}"/><path d="M154 155Q180 174 206 155" fill="none" stroke="${t.prop}" stroke-width="5.5" stroke-linecap="round"/><rect x="206" y="178" width="22" height="16" rx="3" fill="rgba(0,0,0,.22)"/>`,
-    sales:   `<path d="M104 210V182C104 150 256 150 256 182V210Z" fill="${t.coat}"/><path d="M164 154L180 184L196 154Z" fill="#f7f1e8"/><path d="M164 154L180 184L196 154" fill="none" stroke="${t.prop}" stroke-width="3"/><circle cx="206" cy="176" r="4.2" fill="${t.prop}"/>`,
-    analyst: `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M166 155L180 174L194 155Z" fill="#e8edf5"/><rect x="146" y="176" width="18" height="12" rx="2" fill="${ring}" opacity=".65"/>`,
-    support: `<path d="M104 210V184C104 150 256 150 256 184V210Z" fill="${t.coat}"/><path d="M164 156Q180 168 196 156" fill="none" stroke="${t.prop}" stroke-width="3.5" stroke-linecap="round"/>`
+    client:  `<path d="M106 210v-30c0-34 148-34 148 0v30z" fill="${t.coat}"/><path d="M165 154l15 34 15-34z" fill="#f7f1e8"/><circle cx="158" cy="168" r="3.2" fill="${t.prop}"/><circle cx="202" cy="168" r="3.2" fill="${t.prop}"/>`,
+    dev:     `<path d="M106 210v-28c0-36 148-36 148 0v28z" fill="${t.coat}"/><path d="M156 152c10 24 38 24 48 0" fill="none" stroke="${ring}" stroke-width="7" stroke-linecap="round"/><rect x="176" y="168" width="8" height="28" rx="4" fill="#2a3844" opacity=".7"/><circle cx="180" cy="196" r="2.8" fill="${t.prop}"/>`,
+    boss:    `<path d="M104 210v-28c0-38 152-38 152 0v28z" fill="${t.coat}"/><path d="M163 152l17 48 17-48z" fill="#f3efe6"/><path d="M177 156l3 44 3-44 -3-6z" fill="${ring}"/><rect x="150" y="174" width="8" height="6" rx="2" fill="${t.prop}"/>`,
+    design:  `<path d="M108 210v-28c0-34 144-34 144 0v28z" fill="${t.coat}"/><path d="M156 154q24 22 48 0" fill="none" stroke="${t.prop}" stroke-width="6" stroke-linecap="round"/><circle cx="210" cy="182" r="6" fill="${t.prop}" opacity=".75"/><path d="M216 176h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-18z" fill="rgba(0,0,0,.28)"/>`,
+    sales:   `<path d="M106 210v-30c0-34 148-34 148 0v30z" fill="${t.coat}"/><path d="M165 152l15 36 15-36z" fill="#f7f1e8"/><path d="M165 152l15 36 15-36" fill="none" stroke="${t.prop}" stroke-width="3.2"/><circle cx="208" cy="174" r="5" fill="${t.prop}"/><path d="M208 169v10" stroke="${t.hair}" stroke-width="2"/>`,
+    analyst: `<path d="M106 210v-28c0-36 148-36 148 0v28z" fill="${t.coat}"/><path d="M167 154l13 22 13-22z" fill="#e8edf5"/><rect x="148" y="174" width="20" height="14" rx="2.5" fill="${ring}" opacity=".62"/><path d="M152 178h12M152 184h8" stroke="#fff" stroke-width="1.5" opacity=".5"/>`,
+    support: `<path d="M106 210v-28c0-36 148-36 148 0v28z" fill="${t.coat}"/><path d="M165 155q15 14 30 0" fill="none" stroke="${t.prop}" stroke-width="4" stroke-linecap="round"/>`
   }[person] || '';
 
-  // Layer 4: Distinct face shapes per character (no cloned oval!)
+  // Layer 4: Форма лица — уникальные пропорции
   const faceShapes = {
-    oval:   `<ellipse cx="180" cy="105" rx="32" ry="39" fill="${t.skin}"/>`,
-    long:   `<rect x="149" y="65" width="62" height="80" rx="29" fill="${t.skin}"/>`,
-    square: `<path d="M146 98C146 68 162 64 180 64C198 64 214 68 214 98V118C214 136 200 144 180 144C160 144 146 136 146 118Z" fill="${t.skin}"/>`,
-    heart:  `<path d="M147 98C147 70 162 64 180 64C198 64 213 70 213 98C213 122 195 143 180 144C165 143 147 122 147 98Z" fill="${t.skin}"/>`,
-    narrow: `<ellipse cx="180" cy="105" rx="29" ry="40" fill="${t.skin}"/>`,
-    round:  `<ellipse cx="180" cy="106" rx="35" ry="37" fill="${t.skin}"/>`
+    oval:   `<ellipse cx="180" cy="106" rx="34" ry="41" fill="${t.skin}"/>`,
+    long:   `<rect x="150" y="66" width="60" height="82" rx="28" fill="${t.skin}"/>`,
+    square: `<path d="M147 100c0-32 16-38 33-38s33 6 33 38v20c0 20-14 29-33 29s-33-9-33-29z" fill="${t.skin}"/>`,
+    heart:  `<path d="M148 100c0-30 14-38 32-38s32 8 32 38c0 26-18 48-32 49-14-1-32-23-32-49z" fill="${t.skin}"/>`,
+    narrow: `<ellipse cx="180" cy="106" rx="28" ry="42" fill="${t.skin}"/>`,
+    round:  `<ellipse cx="180" cy="107" rx="36" ry="38" fill="${t.skin}"/>`
   };
   const faceSvg = faceShapes[t.face] || faceShapes.oval;
-  const earX = t.face === 'narrow' ? [150, 210] : t.face === 'round' ? [144, 216] : [146, 214];
-  const earsSvg = person === 'support'
-    ? '' // covered cleanly by headset earcups in top layer
-    : `<circle cx="${earX[0]}" cy="108" r="5.5" fill="${t.skin}"/><circle cx="${earX[1]}" cy="108" r="5.5" fill="${t.skin}"/>`;
+  
+  // Уши — адаптированы под форму лица
+  const earX = t.face === 'narrow' ? [151, 209] : t.face === 'round' ? [143, 217] : t.face === 'long' ? [149, 211] : [147, 213];
+  const earsSvg = person === 'support' ? '' : `<ellipse cx="${earX[0]}" cy="109" rx="6" ry="7.5" fill="${t.skin}"/><ellipse cx="${earX[1]}" cy="109" rx="6" ry="7.5" fill="${t.skin}"/>`;
+  
+  // Серьги только у Ирины
   const earrings = person === 'client'
-    ? `<circle cx="${earX[0] - 1}" cy="116" r="3.4" fill="none" stroke="${t.prop}" stroke-width="1.8"/><circle cx="${earX[1] + 1}" cy="116" r="3.4" fill="none" stroke="${t.prop}" stroke-width="1.8"/>`
+    ? `<circle cx="${earX[0] - 1}" cy="118" r="4" fill="none" stroke="${t.prop}" stroke-width="2"/><circle cx="${earX[1] + 1}" cy="118" r="4" fill="none" stroke="${t.prop}" stroke-width="2"/>`
     : '';
 
-  // Layer 5: Hair front & Mark's clean solid editorial beard
+  // Layer 5: Передняя часть волос — уникальные причёски
   const hairFront = {
-    client:  `<path d="M144 84C156 58 204 58 216 84C202 72 168 68 144 84Z" fill="${t.hair}"/>`,
-    dev:     `<path d="M144 84C150 54 202 52 216 78C198 68 172 78 144 84Z" fill="${t.hair}"/>`,
-    boss:    `<path d="M145 86C146 58 170 50 194 54C208 56 216 68 215 86C202 72 162 70 145 86Z" fill="${t.hair}"/>`,
-    design:  `<path d="M144 84C156 54 204 54 216 84C194 68 164 82 144 84Z" fill="${t.hair}"/>`,
-    sales:   `<path d="M144 84C158 56 206 58 216 86C198 70 168 70 144 84Z" fill="${t.hair}"/>`,
-    analyst: `<path d="M148 82C158 56 204 56 212 82C194 70 168 72 148 82Z" fill="${t.hair}"/>`,
-    support: `<path d="M144 86C152 58 208 58 216 86C200 72 160 72 144 86Z" fill="${t.hair}"/>`
+    client:  `<path d="M145 86c12-28 58-28 70 0-14-14-42-18-70 0z" fill="${t.hair}"/><path d="M144 82q-8 24-8 44c0 0 4-2 8-8" fill="${t.hair}" opacity=".85"/>`,
+    dev:     `<path d="M145 86c8-34 54-36 70-4-18-12-46-6-70 4z" fill="${t.hair}"/>`,
+    boss:    `<path d="M146 88c2-30 26-40 48-36 14 2 22 16 21 36-13-18-53-16-69 0z" fill="${t.hair}"/>`,
+    design:  `<path d="M145 86c12-32 58-32 70 0-22-18-48-4-70 0z" fill="${t.hair}"/>`,
+    sales:   `<path d="M145 86c14-30 56-32 70-2-18-16-52-14-70 2z" fill="${t.hair}"/>`,
+    analyst: `<path d="M149 84c10-30 52-32 62-2-18-14-44-12-62 2z" fill="${t.hair}"/>`,
+    support: `<path d="M145 88c8-32 54-32 70 0-16-14-54-14-70 0z" fill="${t.hair}"/>`
   }[person] || '';
 
+  // Борода Марка — солидная и аккуратная
   const beard = person === 'boss'
-    ? `<path d="M149 118C152 138 164 146 180 146C196 146 208 138 211 118C207 128 196 135 180 135C164 135 153 128 149 118Z" fill="${t.hair}"/>`
+    ? `<path d="M149 120c3 20 15 30 31 30s28-10 31-30c-5 12-16 19-31 19s-26-7-31-19z" fill="${t.hair}"/>`
     : '';
 
-  // Layer 6: Facial features (lifted danger brows so they clear glasses cleanly)
+  // Layer 6: Выразительная мимика — брови, глаза, рот, нос
   const bw = t.browW;
   const hasGlasses = person === 'dev' || person === 'analyst';
-  const bShift = hasGlasses ? -3 : 0;
+  const bShift = hasGlasses ? -4 : 0;
+  
   const brows = mood === 'danger'
-    ? `<path d="M153 ${88 + bShift}L171 ${93 + bShift}M207 ${88 + bShift}L189 ${93 + bShift}" fill="none" stroke="#1d1a18" stroke-width="${bw + 0.4}" stroke-linecap="round"/>`
+    ? `<path d="M154 ${87 + bShift}l18 7M206 ${87 + bShift}l-18 7" fill="none" stroke="#1d1a18" stroke-width="${bw + 0.6}" stroke-linecap="round"/>`
     : mood === 'tense'
-      ? `<path d="M154 ${91 + bShift}L171 ${92 + bShift}M206 ${91 + bShift}L189 ${92 + bShift}" fill="none" stroke="#1d1a18" stroke-width="${bw}" stroke-linecap="round"/>`
-      : `<path d="M154 ${92 + bShift}Q162 ${88 + bShift} 170 ${92 + bShift}M190 ${92 + bShift}Q198 ${88 + bShift} 206 ${92 + bShift}" fill="none" stroke="#1d1a18" stroke-width="${bw}" stroke-linecap="round"/>`;
+      ? `<path d="M155 ${90 + bShift}l16 3M205 ${90 + bShift}l-16 3" fill="none" stroke="#1d1a18" stroke-width="${bw}" stroke-linecap="round"/>`
+      : `<path d="M155 ${93 + bShift}q8-5 15 0M205 ${93 + bShift}q-8-5-15 0" fill="none" stroke="#1d1a18" stroke-width="${bw}" stroke-linecap="round"/>`;
 
   const mouth = mood === 'danger'
-    ? `<path d="M169 129Q180 121 191 129" fill="none" stroke="#1d1a18" stroke-width="2.6" stroke-linecap="round"/>`
+    ? `<path d="M170 130q10-9 20 0" fill="none" stroke="#1d1a18" stroke-width="2.8" stroke-linecap="round"/>`
     : mood === 'tense'
-      ? `<path d="M170 126L190 125" fill="none" stroke="#1d1a18" stroke-width="2.5" stroke-linecap="round"/>`
-      : `<path d="M170 124Q180 131 190 124" fill="none" stroke="#1d1a18" stroke-width="2.5" stroke-linecap="round"/>`;
+      ? `<line x1="171" y1="127" x2="189" y2="126" stroke="#1d1a18" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<path d="M171 125q9 8 18 0" fill="none" stroke="#1d1a18" stroke-width="2.6" stroke-linecap="round"/>`;
 
   const nose = person === 'boss' || person === 'dev'
-    ? `<path d="M180 105v10h4" fill="none" stroke="rgba(26,24,22,.32)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
-    : `<path d="M180 106v8q2 2 4 0" fill="none" stroke="rgba(26,24,22,.28)" stroke-width="1.8" stroke-linecap="round"/>`;
+    ? `<path d="M180 106v12l5 2" fill="none" stroke="rgba(26,24,22,.35)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    : person === 'design'
+      ? `<path d="M180 107v9q3 2 5 0" fill="none" stroke="rgba(26,24,22,.3)" stroke-width="1.9" stroke-linecap="round"/>`
+      : `<path d="M180 107v9q2 2 4 0" fill="none" stroke="rgba(26,24,22,.3)" stroke-width="2" stroke-linecap="round"/>`;
 
-  const eyeR = mood === 'tense' ? (t.eyeR - 0.35).toFixed(1) : t.eyeR;
+  const eyeR = mood === 'tense' ? (t.eyeR - 0.4).toFixed(1) : mood === 'danger' ? (t.eyeR - 0.5).toFixed(1) : t.eyeR;
 
-  // Layer 7 (topmost): Glasses & Alex's headset cleanly above hair and ears
+  // Layer 7: Очки и гарнитура поверх всего
   const glasses = person === 'dev'
-    ? `<rect x="151" y="97" width="23" height="15" rx="4" fill="rgba(93,182,232,.14)" stroke="#1b1b1d" stroke-width="2.5"/><rect x="186" y="97" width="23" height="15" rx="4" fill="rgba(93,182,232,.14)" stroke="#1b1b1d" stroke-width="2.5"/><path d="M174 104h12M146 102l5 1M214 102l-5 1" stroke="#1b1b1d" stroke-width="2.4" stroke-linecap="round"/>`
+    ? `<rect x="152" y="98" width="24" height="16" rx="4.5" fill="rgba(93,182,232,.16)" stroke="#1b1b1d" stroke-width="2.6"/><rect x="184" y="98" width="24" height="16" rx="4.5" fill="rgba(93,182,232,.16)" stroke="#1b1b1d" stroke-width="2.6"/><path d="M176 106h8M147 103l5 1M213 103l-5 1" stroke="#1b1b1d" stroke-width="2.5" stroke-linecap="round"/>`
     : person === 'analyst'
-      ? `<circle cx="163" cy="104" r="10.5" fill="rgba(127,168,245,.14)" stroke="#1b1b1d" stroke-width="2.3"/><circle cx="197" cy="104" r="10.5" fill="rgba(127,168,245,.14)" stroke="#1b1b1d" stroke-width="2.3"/><path d="M173.5 104h13M150 103l2.5.5M210 103l-2.5.5" stroke="#1b1b1d" stroke-width="2.2" stroke-linecap="round"/>`
+      ? `<circle cx="164" cy="105" r="11" fill="rgba(127,168,245,.16)" stroke="#1b1b1d" stroke-width="2.4"/><circle cx="196" cy="105" r="11" fill="rgba(127,168,245,.16)" stroke="#1b1b1d" stroke-width="2.4"/><path d="M175 105h10M151 104l2 .5M209 104l-2 .5" stroke="#1b1b1d" stroke-width="2.3" stroke-linecap="round"/>`
       : '';
 
   const headset = person === 'support'
-    ? `<path d="M140 104C140 52 220 52 220 104" fill="none" stroke="#1c1917" stroke-width="5.5" stroke-linecap="round"/><rect x="135" y="95" width="13" height="26" rx="6" fill="#1c1917"/><rect x="212" y="95" width="13" height="26" rx="6" fill="#1c1917"/><rect x="137" y="100" width="3" height="16" rx="1.5" fill="${t.prop}" opacity=".6"/><rect x="220" y="100" width="3" height="16" rx="1.5" fill="${t.prop}" opacity=".6"/><path d="M218 117Q214 134 196 132" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/><circle cx="194" cy="132" r="3.6" fill="${t.prop}"/>`
+    ? `<path d="M142 105c0-54 76-54 76 0" fill="none" stroke="#1c1917" stroke-width="6" stroke-linecap="round"/><rect x="136" y="96" width="14" height="28" rx="7" fill="#1c1917"/><rect x="210" y="96" width="14" height="28" rx="7" fill="#1c1917"/><rect x="138" y="102" width="4" height="18" rx="2" fill="${t.prop}" opacity=".65"/><rect x="218" y="102" width="4" height="18" rx="2" fill="${t.prop}" opacity=".65"/><path d="M216 118q-4 18-20 16" fill="none" stroke="#1c1917" stroke-width="3.2" stroke-linecap="round"/><circle cx="194" cy="133" r="4" fill="${t.prop}"/>`
     : '';
 
   const dangerAura = mood === 'danger'
-    ? `<circle cx="180" cy="108" r="78" fill="none" stroke="#e8685a" stroke-width="2" stroke-dasharray="6 6" opacity=".55"/>`
+    ? `<circle cx="180" cy="109" r="80" fill="none" stroke="#e8685a" stroke-width="2.4" stroke-dasharray="7 7" opacity=".58"/>`
     : '';
 
   return `<svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="${gradId}" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></radialGradient></defs>
     <rect width="360" height="210" fill="url(#${gradId})"/>
-    <circle cx="180" cy="108" r="66" fill="${ring}" opacity=".16"/>
+    <circle cx="180" cy="109" r="68" fill="${ring}" opacity=".17"/>
     ${dangerAura}
     ${motifs}
     ${hairBack}
-    <rect x="167" y="138" width="26" height="24" rx="8" fill="${t.skin}"/>
+    <rect x="168" y="140" width="24" height="26" rx="9" fill="${t.skin}"/>
     ${outfit}
     ${earsSvg}
     ${faceSvg}
@@ -771,8 +777,8 @@ function portrait(person, mood = 'neutral') {
     ${hairFront}
     ${beard}
     ${brows}
-    <circle cx="163" cy="104" r="${eyeR}" fill="#1a1816"/>
-    <circle cx="197" cy="104" r="${eyeR}" fill="#1a1816"/>
+    <circle cx="164" cy="105" r="${eyeR}" fill="#1a1816"/>
+    <circle cx="196" cy="105" r="${eyeR}" fill="#1a1816"/>
     ${nose}
     ${mouth}
     ${glasses}
