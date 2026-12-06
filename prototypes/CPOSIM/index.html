@@ -59,7 +59,11 @@
       position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
       padding: 8px 8px 9px; text-align: center; transition: border-color .18s, transform .18s, background .18s;
     }
-    .meter.is-danger { border-color: var(--bad); }
+    .meter.is-danger { border-color: var(--bad); animation: dangerPulse 1.6s ease-in-out infinite; }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(224,107,92,.0); }
+      50% { box-shadow: 0 0 0 4px rgba(224,107,92,.28); }
+    }
     .meter.is-preview { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
     .meter.is-up { border-color: var(--good); }
     .meter.is-down { border-color: var(--bad); }
@@ -205,6 +209,8 @@
     .ending-summary ul { margin: 0; padding-left: 18px; }
     .ending-summary li { margin-bottom: 6px; color: var(--muted); }
     .ending-summary li strong { color: var(--ink); }
+    .ending-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .copy-status { font-size: 12px; color: var(--good); min-height: 18px; margin-top: 8px; }
 
     /* Collapsible explore & history */
     .explore { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
@@ -238,7 +244,7 @@
       .feedback-text { font-size: 16px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .meter, .meter-fill, .stamp, .preview-dot, .feedback-card, .card.is-hit { animation: none !important; transition: none !important; }
+      .meter, .meter.is-danger, .meter-fill, .stamp, .preview-dot, .feedback-card, .card.is-hit { animation: none !important; transition: none !important; }
     }
     @media (forced-colors: active) { .meter-fill { background: Highlight; } .meter-bar { border: 1px solid CanvasText; } }
     @media print { button, .help-line, .header-actions { display: none; } }
@@ -321,7 +327,11 @@
         <h2 id="ending-title"></h2>
         <p id="ending-text" class="muted"></p>
         <div id="ending-summary" class="ending-summary" hidden></div>
-        <button type="button" class="primary" id="restart">Ещё одна партия</button>
+        <div class="ending-actions">
+          <button type="button" class="primary" id="restart">Ещё одна партия</button>
+          <button type="button" id="copy-result">Скопировать итог</button>
+        </div>
+        <div id="copy-status" class="copy-status" aria-live="polite"></div>
       </section>
     </div>
 
@@ -577,10 +587,28 @@ const meterIcons = {
 
 function signed(n) { return n > 0 ? `+${n}` : String(n); }
 function strength(v) { const a = Math.abs(v); return a >= 9 ? 3 : a >= 5 ? 2 : 1; }
-function portrait(person) {
+function portraitMood(active) {
+  const vals = Object.values(state.resources);
+  if (vals.some(v => v <= 15 || v >= 85)) return 'danger';
+  const tenseCards = ['incident', 'debt', 'security', 'vacation', 'launch', 'discount', 'stop'];
+  if (state.pending.length >= 2 || (active && tenseCards.includes(active.id))) return 'tense';
+  return 'neutral';
+}
+function portrait(person, mood = 'neutral') {
   const glasses = ['dev', 'analyst'].includes(person);
   const hair = ['design', 'sales', 'client'].includes(person);
-  return `<svg viewBox="0 0 90 96" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="96" rx="14" fill="var(--raised)"/><path d="M10 96V84C10 64 80 64 80 84V96" fill="var(--accent)"/><path d="M${hair ? '19 69V27Q19 7 45 7Q71 7 71 27V69' : '24 28Q24 8 45 8Q66 8 66 28'}" fill="var(--muted)"/><ellipse cx="45" cy="39" rx="22" ry="27" fill="var(--ink)"/><path d="M23 31Q22 7 45 10Q65 8 67 27Q48 18 23 31" fill="var(--line)"/><circle cx="36" cy="39" r="2.2" fill="var(--page)"/><circle cx="54" cy="39" r="2.2" fill="var(--page)"/><path d="M39 53Q45 57 51 53" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>${glasses ? '<path d="M27 35H41V44H27ZM49 35H63V44H49ZM41 39H49" fill="none" stroke="var(--page)" stroke-width="2"/>' : ''}<path d="M37 64L45 78L53 64" fill="var(--ink)"/></svg>`;
+  const bg = mood === 'danger' ? 'var(--bad)' : 'var(--accent)';
+  const brows = mood === 'danger'
+    ? '<path d="M30 33L40 36M60 33L50 36" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
+    : mood === 'tense'
+      ? '<path d="M31 34L40 34.5M59 34L50 34.5" fill="none" stroke="var(--page)" stroke-width="1.9" stroke-linecap="round"/>'
+      : '';
+  const mouth = mood === 'danger'
+    ? '<path d="M38 56Q45 51 52 56" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
+    : mood === 'tense'
+      ? '<path d="M39 54L51 54" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>'
+      : '<path d="M39 53Q45 57 51 53" fill="none" stroke="var(--page)" stroke-width="2.2" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 90 96" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="96" rx="14" fill="var(--raised)"/><path d="M10 96V84C10 64 80 64 80 84V96" fill="${bg}"/><path d="M${hair ? '19 69V27Q19 7 45 7Q71 7 71 27V69' : '24 28Q24 8 45 8Q66 8 66 28'}" fill="var(--muted)"/><ellipse cx="45" cy="39" rx="22" ry="27" fill="var(--ink)"/><path d="M23 31Q22 7 45 10Q65 8 67 27Q48 18 23 31" fill="var(--line)"/>${brows}<circle cx="36" cy="39" r="${mood === 'tense' ? '1.9' : '2.2'}" fill="var(--page)"/><circle cx="54" cy="39" r="${mood === 'tense' ? '1.9' : '2.2'}" fill="var(--page)"/>${mouth}${glasses ? '<path d="M27 35H41V44H27ZM49 35H63V44H49ZM41 39H49" fill="none" stroke="var(--page)" stroke-width="2"/>' : ''}<path d="M37 64L45 78L53 64" fill="var(--ink)"/></svg>`;
 }
 function announce(msg) { $('announcement').textContent = msg; }
 
@@ -628,14 +656,64 @@ function updatePreview(side) {
   }
   renderMeters();
 }
-function renderEndingSummary() {
-  const box = $('ending-summary');
-  if (!state.history.length) { box.hidden = true; return; }
-  const big = [...state.history]
+function keyTurns() {
+  return [...state.history]
     .map(h => ({ ...h, impact: Object.values(h.delta).reduce((a, v) => a + Math.abs(v), 0) + (h.events.length ? 12 : 0) }))
     .sort((a, b) => b.impact - a.impact)
     .slice(0, 3)
     .sort((a, b) => a.turn - b.turn);
+}
+function buildResultText() {
+  const [title] = endingCopy[state.ending];
+  const grade = $('ending-grade').textContent;
+  const resLine = Object.entries(CPOSIM.names).map(([k, n]) => `${n} ${state.resources[k]}`).join(' · ');
+  const turns = keyTurns();
+  const lines = [
+    `POSIM — ${grade}: «${title}»`,
+    `${resLine} (ход ${state.turn}/${state.deck.length})`
+  ];
+  if (turns.length) {
+    lines.push('Ключевые повороты:');
+    for (const h of turns) {
+      const ds = Object.entries(h.delta).filter(([,v])=>v).map(([k,v])=>`${CPOSIM.names[k]} ${signed(v)}`).join(', ');
+      lines.push(`• Ход ${h.turn} (${h.card}): «${h.answer}» — ${ds}${h.events.length ? ' [вернулось обещание]' : ''}`);
+    }
+  }
+  lines.push('POSIM · симулятор решений Product Owner');
+  return lines.join('\n');
+}
+let copyTimer = null;
+async function copyResult() {
+  if (!state || phase !== 'ending') return;
+  const text = buildResultText();
+  let ok = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.append(ta); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) {}
+  }
+  const msg = ok ? 'Итог скопирован — можно вставить в чат' : 'Не удалось скопировать автоматически';
+  $('copy-status').textContent = msg;
+  announce(msg);
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { $('copy-status').textContent = ''; }, 2400);
+}
+function renderEndingSummary() {
+  const box = $('ending-summary');
+  $('copy-status').textContent = '';
+  if (!state.history.length) { box.hidden = true; return; }
+  const big = keyTurns();
   box.innerHTML = `<h3>Ключевые повороты партии</h3><ul>${big.map(h => `<li><strong>Ход ${h.turn} · ${h.card}:</strong> «${h.answer}» (${Object.entries(h.delta).filter(([,v])=>v).map(([k,v])=>`${CPOSIM.names[k]} ${signed(v)}`).join(', ')})${h.events.length ? ' · вернулось обещание' : ''}</li>`).join('')}</ul>`;
   box.hidden = false;
 }
@@ -667,7 +745,7 @@ function render() {
 
   if (phase === 'choose' && active) {
     const [role, name] = CPOSIM.people[active.person];
-    $('portrait').innerHTML = portrait(active.person);
+    $('portrait').innerHTML = portrait(active.person, portraitMood(active));
     $('person-name').textContent = name; $('person-role').textContent = role;
     $('card-category').textContent = active.category;
     $('card-title').textContent = active.title; $('card-text').textContent = active.text;
@@ -809,6 +887,7 @@ function updateGuidedButton() {
 
 $('start').addEventListener('click', start);
 $('restart').addEventListener('click', start);
+$('copy-result').addEventListener('click', copyResult);
 $('next-card').addEventListener('click', advanceAfterFeedback);
 $('left').addEventListener('click', () => playChoice(0));
 $('right').addEventListener('click', () => playChoice(1));
