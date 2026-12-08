@@ -109,6 +109,7 @@
     .promise-pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
       background: var(--raised); border: 1px solid var(--line); font-size: 11px; color: var(--muted);
+      white-space: nowrap;
     }
     .promise-pill.active { border-color: var(--warn); color: var(--ink); }
     .promise-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
@@ -131,6 +132,28 @@
     :root[data-theme="light"] .card::after { border-color: rgba(25,23,20,.08); }
     .card.is-swiping { cursor: grabbing; }
     .card.is-hit { animation: cardShake .32s ease-out; }
+    .card.is-echo {
+      border-color: var(--warn);
+      box-shadow: var(--card-shadow), 0 0 0 1px rgba(229,169,60,.32);
+    }
+    .cat-badge.is-echo {
+      background: var(--warn); color: #19150d; border-color: transparent; font-weight: 800;
+    }
+    :root[data-theme="light"] .cat-badge.is-echo {
+      background: var(--warn); color: #fffaf0; border-color: transparent;
+    }
+    .echo-origin {
+      display: inline-block; margin: 0 auto 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 650; line-height: 1.3;
+      color: var(--warn); background: var(--accent-soft); border: 1px solid rgba(229,169,60,.38);
+      max-width: 100%;
+    }
+    .next-btn.is-echo-next {
+      background: var(--warn); border-color: var(--warn); color: #19150d;
+    }
+    :root[data-theme="light"] .next-btn.is-echo-next {
+      color: #fffaf0;
+    }
     @keyframes cardShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-6px); }
@@ -302,8 +325,8 @@
     <p>Ты Product Owner небольшого продукта. Тяни карточку влево или вправо — и смотри на верхние шкалы: точки покажут, что ты заденешь, но не скажут, в плюс или в минус.</p>
     <ul>
       <li><strong>Опасны обе крайности:</strong> проигрыш при <strong>0</strong> и при перегреве на <strong>100</strong>.</li>
-      <li>24 решения, каждый ход тратит 2 единицы бюджета.</li>
-      <li>Для устойчивого релиза нужны ценность ≥55 и качество ≥45.</li>
+      <li><strong>Решения не забываются:</strong> через несколько ходов они возвращаются карточками-последствиями.</li>
+      <li>24 решения, каждый ход тратит 2 бюджета. Для устойчивого релиза нужны ценность ≥55 и качество ≥45.</li>
     </ul>
     <button id="start" class="primary" type="button">Начать партию</button>
     <p class="help-line">Экспериментальная игра · все числа условные, без сети и сохранения данных.</p>
@@ -323,7 +346,7 @@
         <div class="stamp" id="stamp" aria-hidden="true">
           <small id="stamp-dir"></small>
           <span id="stamp-text"></span>
-          <div class="stamp-promise" id="stamp-promise" hidden>⏳ будет отложенное последствие</div>
+          <div class="stamp-promise" id="stamp-promise" hidden>⏳ аукнется позже в партии</div>
         </div>
         <div class="card-top" id="card-top">
           <div class="card-meta-bar">
@@ -337,17 +360,18 @@
           </div>
         </div>
         <div class="card-body">
+          <div id="echo-origin" class="echo-origin" hidden></div>
           <h2 id="card-title"></h2>
           <p id="card-text"></p>
         </div>
         <div class="choices" id="choices">
           <button type="button" class="choice" id="left">
             <div><small>← ВЛЕВО</small><div class="choice-text" id="left-label"></div></div>
-            <div class="choice-tag" id="left-promise" hidden>⏳ обещание</div>
+            <div class="choice-tag" id="left-promise" hidden>⏳ аукнется позже</div>
           </button>
           <button type="button" class="choice" id="right">
             <div><small>ВПРАВО →</small><div class="choice-text" id="right-label"></div></div>
-            <div class="choice-tag" id="right-promise" hidden>⏳ обещание</div>
+            <div class="choice-tag" id="right-promise" hidden>⏳ аукнется позже</div>
           </button>
         </div>
       </article>
@@ -409,23 +433,55 @@ const CPOSIM = (() => {
     client: ['Клиент', 'Ирина'], dev: ['Разработка', 'Саша'], boss: ['Руководство', 'Марк'],
     design: ['Дизайн', 'Женя'], sales: ['Продажи', 'Дана'], analyst: ['Аналитика', 'Никита'], support: ['Поддержка', 'Алекс']
   };
-  const answer = (label, effects, text, later = null) => ({ label, effects, text, later });
+  const answer = (label, effects, text, later = null, followup = null) => ({ label, effects, text, later, followup });
   const card = (id, person, category, title, text, left, right) => ({ id, person, category, title, text, choices: [left, right] });
+  const followupCards = {
+    ai_fallout: card('ai_fallout', 'client', 'Последствие', 'ИИ выдумал цифры в отчёте', 'Тот самый «умный помощник» с демо выдал клиенту несуществующую выручку. Ирина требует разбор до вечера.',
+      answer('Отключить ИИ и вернуть деньги', {value: -4, team: 5, budget: -12, quality: 8}, 'Помощника спрятали, компенсацию выплатили. Репутация просела, но продукт снова предсказуем.'),
+      answer('Залатать промпты и доказать правоту', {value: 6, team: -10, budget: 10, quality: -8}, 'Клиента кое-как уговорили не уходить. Команда в панике чинит генератор фактов по ночам.')),
+    custom_split: card('custom_split', 'dev', 'Последствие', 'Две ветки разъехались', 'Индивидуальная сборка для крупного заказчика сломала общий релиз. Саша говорит: без решения мы встанем.',
+      answer('Вернуть заказчика на общее ядро', {value: 6, team: 6, budget: -14, quality: 6}, 'Пришлось вернуть часть оплаты и долго объясняться, зато команда снова пилит один продукт.'),
+      answer('Выделить людей на поддержку его ветки', {value: -5, team: -7, budget: 18, quality: -5}, 'Крупный клиент счастлив и продлевает договор. Основной продукт почти перестал обновляться.')),
+    vacation_burnout: card('vacation_burnout', 'dev', 'Последствие', 'Оффер на столе у Саши', 'Разработчик, которого ты не отпустил в отпуск, принёс предложение от конкурентов. Без него платёжный модуль никто не знает.',
+      answer('Дать контроффер и неделю тишины', {value: -3, team: 9, budget: -12, quality: 5}, 'Саша остался и начал документировать модуль. Касса похудела, релизы замедлились.'),
+      answer('Отпустить и срочно разбирать код самим', {value: 4, team: -8, budget: 11, quality: -7}, 'Зарплатный фонд сэкономили, но команда две недели гадает, почему падают платежи.')),
+    debt_outage: card('debt_outage', 'support', 'Последствие', 'Старый модуль встал в час пик', 'Долг, который чинили «кусками», накрыл оплату в самый разгар дня. Алекс едва успевает отвечать клиентам.',
+      answer('Стоп-кран и ночной откат', {value: -4, team: -7, budget: -6, quality: 11}, 'Пожар потушили и вычистили корень сбоя. Команда без сил, продажи за день потеряны.'),
+      answer('Повесить баннер и чинить днём', {value: 4, team: 3, budget: 8, quality: -12}, 'Ночных авралов избежали и деньги сберегли, но часть клиентов ушла, не дождавшись починки.')),
+    discount_deadline: card('discount_deadline', 'sales', 'Последствие', 'До штрафа по договору три дня', 'Вторая фича из жёсткого контракта не готова. Дана спрашивает: режем проверку качества или платим неустойку?',
+      answer('Выкатить сырую версию в дату', {value: 6, team: -9, budget: 12, quality: -10}, 'Штрафа избежали и деньги остались на счёте. Клиент сразу прислал список из двадцати багов.'),
+      answer('Признать срыв и вернуть скидкой', {value: -3, team: 6, budget: -13, quality: 6}, 'Касса ощутимо просела, Дана злится. Зато фича выйдет через неделю без позора.')),
+    security_leak: card('security_leak', 'boss', 'Последствие', 'Чужие отчёты утекли по ссылкам', 'Усложнённые номера не спасли — ссылки нашлись в логах партнёра. Марк срочно вызывает тебя на ковёр.',
+      answer('Отрубить старые ссылки и признать инцидент', {value: -6, team: -3, budget: -8, quality: 12}, 'Волна гнева и пара ушедших клиентов, но дыра наконец закрыта по-настоящему.'),
+      answer('Тихо перевыпустить адреса без огласки', {value: 6, team: 3, budget: 8, quality: -13}, 'Шума избежали, клиенты не заметили подмены. Уязвимость в архитектуре никуда не делась.')),
+    meeting_clash: card('meeting_clash', 'design', 'Последствие', 'Две команды построили разное', 'После отмены синхронизаций дизайн и бэкенд сделали несовместимые экраны. Женя показывает два разных продукта.',
+      answer('Переделать стык и вернуть короткие синки', {value: -4, team: -5, budget: -6, quality: 10}, 'Потеряли полспринта на переделку, зато интерфейс снова цельный и не разваливается.'),
+      answer('Склеить как есть и выпустить в срок', {value: 6, team: 5, budget: 6, quality: -12}, 'Срок не сорвали и людей не дёргали. Пользователи путаются в двух разных логиках экрана.')),
+    demo_investor: card('demo_investor', 'boss', 'Последствие', 'Инвестор ждёт фичу с макета', 'Красивый макет, под который дали транш, так и не дошёл до прода. Марк пересылает жёсткое письмо совета.',
+      answer('Бросить всё и собрать урезанную версию', {value: 6, team: -9, budget: 11, quality: -9}, 'Инвестор увидел живую кнопку и успокоился. Остальной бэклог и архитектура пострадали.'),
+      answer('Показать честные цифры и пересогласовать план', {value: -4, team: 6, budget: -11, quality: 6}, 'Часть следующего транша заморозили, но команда больше не гонится за миражом.')),
+    pricing_churn: card('pricing_churn', 'client', 'Последствие', 'Платный тариф принёс волну отмен', 'После закрытия бесплатного сценария активные пользователи уходят к конкуренту. Ирина принесла их письма.',
+      answer('Вернуть мягкий лимит для старых аккаунтов', {value: 9, team: -3, budget: -10, quality: 2}, 'Отток остановился, старые пользователи выдохнули. Запланированный рост выручки срезался вдвое.'),
+      answer('Держать тариф и дожимать корпоративных', {value: -7, team: 2, budget: 12, quality: -4}, 'Касса крепнет за счёт крупных чеков, но массовая любовь к продукту заметно остыла.')),
+    automation_payoff: card('automation_payoff', 'dev', 'Последствие', 'Конвейер релизов взлетел', 'После спринта автоматизации сборки идут за десять минут без ручных чеклистов. Саша спрашивает, куда пустить освободившееся время.',
+      answer('Ускорить поток клиентских фич', {value: 10, team: -3, budget: 6, quality: -2}, 'Клиенты наконец видят обновления каждую неделю, но темп снова начинает выматывать людей.'),
+      answer('Укрепить автотесты и закрыть старые баги', {value: -2, team: 7, budget: -3, quality: 9}, 'Продукт работает как часы и команда в ресурсе, но бизнес ворчит, что новинок мало.'))
+  };
   const cards = [
     card('express', 'client', 'Сроки', 'Очень маленькая доработка', 'У крупного клиента презентация в пятницу. Просит экспорт в Excel — обещает продлить годовой контракт.',
       answer('Сделать к пятнице', {value: 6, team: -8, budget: 7, quality: -7}, 'Экспорт показали вовремя, контракт продлили. Команда доделывала ночью, проверки сократили.'),
       answer('Перенести и уточнить задачу', {value: -5, team: 5, budget: -6, quality: 5}, 'Сделку сдвинули на следующий квартал. Зато команда выдохнула и сделала нормальный отчёт.')),
     card('debt', 'dev', 'Устойчивость', 'Фундамент не видно', 'На старом модуле держится половина продукта. Команда просит целый спринт на рефакторинг без новых фич.',
       answer('Выделить спринт на фундамент', {value: -8, team: 6, budget: -7, quality: 10}, 'Модуль стал предсказуемым. Спринт без новинок расстроил клиентов и продажи.'),
-      answer('Чинить кусками параллельно с фичами', {value: 6, team: -6, budget: 4, quality: 1}, 'Новые фичи вышли в срок, выручка не просела, но команда работает на износ.', {after: 4, effects: {value: -5, quality: -8}, text: 'Долг копился быстрее починок. Отложенный кусок дал сбой в час пик.'})),
+      answer('Чинить кусками параллельно с фичами', {value: 6, team: -6, budget: 3, quality: 1}, 'Новые фичи вышли в срок, выручка не просела, но команда работает на износ.', null, {id: 'debt_outage', after: 3})),
     card('ai', 'boss', 'Обещания', 'А где наш ИИ?', 'Конкуренты написали «AI powered». Инвесторы готовы поднять бюджет, если покажем умного помощника на демо.',
-      answer('Показать демо и забрать бюджет', {value: 7, team: -6, budget: 14, quality: -5}, 'Инвесторы довольны, деньги пришли. Теперь демо считают твёрдым обещанием.', {after: 3, effects: {value: -9, budget: -6, quality: -7}, text: 'Помощник ошибся в клиентских отчётах. Пришлось разгребать жалобы и компенсации.'}),
+      answer('Показать демо и забрать бюджет', {value: 5, team: -6, budget: 12, quality: -5}, 'Инвесторы довольны, деньги пришли. Теперь демо считают твёрдым обещанием.', null, {id: 'ai_fallout', after: 3}),
       answer('Отказать и делать скучную основу', {value: -5, team: 5, budget: -6, quality: 6}, 'Дополнительный бюджет не дали, а руководство усомнилось в амбициях. Команда работает спокойно.')),
     card('interviews', 'design', 'Пользователи', 'Поговорим не про кнопки', 'Пользователи бросают оформление заказа. Дизайн просит две недели на интервью; маркетинг требует обновить экран до акции.',
       answer('Потратить время на интервью', {value: 7, team: 3, budget: -7, quality: 4}, 'Нашли лишний шаг в заказе, но к большой рекламной акции экран не успели обновить.'),
       answer('Обновить экран к акции сразу', {value: -4, team: -5, budget: 9, quality: -4}, 'Успели к трафику и собрали продажи на новом оформлении, но глубинная проблема осталась.')),
     card('custom', 'sales', 'Выручка', 'Один клиент, большой чек', 'Крупный заказчик оплатит полгода работы, если сделаем отдельную ветку продукта только под его процессы.',
-      answer('Взять индивидуальный заказ', {value: -6, team: -7, budget: 18, quality: -7}, 'Касса пополнилась на полгода вперёд. Команда теперь тянет две разные версии продукта.'),
+      answer('Взять индивидуальный заказ', {value: -6, team: -7, budget: 18, quality: -7}, 'Касса пополнилась на полгода вперёд. Команда теперь тянет две разные версии продукта.', null, {id: 'custom_split', after: 3}),
       answer('Отказать и делать общий продукт', {value: 6, team: 4, budget: -7, quality: 4}, 'Крупный чек ушёл к конкурентам. Зато продукт остался цельным для всех остальных.')),
     card('metrics', 'analyst', 'Измерения', 'Двадцать графиков или один ответ', 'Дашбордов слишком много, но каждый отдел держится за свою цифру и требует её в отчёте.',
       answer('Оставить одну главную метрику', {value: 3, team: 5, budget: 4, quality: 2}, 'Команде стало проще спорить о приоритетах. Смежные отделы остались без привычных цифр.', {after: 4, effects: {value: -7, team: -5, budget: -5}, text: 'На совете директоров спросили пропавшую метрику. Часть бюджета заморозили до разбора.'}),
@@ -437,7 +493,7 @@ const CPOSIM = (() => {
       answer('Урезать спринт до четырёх задач', {value: -5, team: 7, budget: -2, quality: 5}, 'Четыре задачи вышли без спешки и багов. Клиенты недовольны переносом остальных.'),
       answer('Выжать все восемь к демо', {value: 7, team: -10, budget: 4, quality: -8}, 'На демо показали всё обещанное, но команда выжата, а код держится на честном слове.')),
     card('pricing', 'boss', 'Бюджет', 'Может, пора брать деньги?', 'Бесплатный тариф покрывает самые дорогие сценарии. Пользователи его обожают, серверы — не очень.',
-      answer('Закрыть дорогой сценарий в платный тариф', {value: -7, team: 1, budget: 12, quality: 2}, 'Часть аудитории ушла с гневными отзывами. Выручка выросла, касса выдохнула.'),
+      answer('Закрыть дорогой сценарий в платный тариф', {value: -7, team: 1, budget: 12, quality: 2}, 'Часть аудитории ушла с гневными отзывами. Выручка выросла, касса выдохнула.', null, {id: 'pricing_churn', after: 3}),
       answer('Оставить бесплатно ради роста', {value: 8, team: -3, budget: -9, quality: -3}, 'Органический рост ускорился, но счета за серверы съедают запас денег.')),
     card('prototype', 'design', 'Эксперимент', 'Прежде чем строить квартал', 'Можно три недели проверять новую навигацию на макете — или успеть выкатить её до высокого сезона.',
       answer('Проверить на макете', {value: 3, team: 4, budget: -6, quality: 5}, 'Нашли ошибки до кода, но пропустили сезонный пик продаж.'),
@@ -447,9 +503,9 @@ const CPOSIM = (() => {
       answer('Выкупить дешёвый трафик, пока есть', {value: -6, team: 2, budget: 9, quality: -4}, 'Первые оплаты отбили рекламу и принесли кэш, но большинство новичков снова отвалилось.')),
     card('vacation', 'dev', 'Команда', 'Человек, который знает всё', 'Единственный разработчик платёжного модуля просит две недели отпуска прямо перед релизом интеграции.',
       answer('Отпустить и перенести интеграцию', {value: -6, team: 8, budget: -5, quality: 5}, 'Документация готова, человек реально отдохнул. Релиз интеграции и выручка уехали на месяц.'),
-      answer('Попросить остаться на связи', {value: 5, team: -10, budget: 6, quality: -4}, 'Интеграцию сдали вовремя, деньги пришли. Разработчик обновил резюме.')),
+      answer('Попросить остаться на связи', {value: 5, team: -10, budget: 6, quality: -4}, 'Интеграцию сдали вовремя, деньги пришли. Разработчик обновил резюме.', null, {id: 'vacation_burnout', after: 3})),
     card('discount', 'sales', 'Договорённости', 'Цена за скорость', 'Клиент оплатит год вперёд, если впишем в договор две крупные фичи к концу следующего месяца.',
-      answer('Подписать гарантию и взять деньги', {value: 4, team: -6, budget: 16, quality: -4}, 'Годовая оплата на счёте. Срок теперь жёстко закреплён в договоре.', {after: 4, effects: {team: -7, budget: -9}, text: 'Вторую фичу не успели к сроку. Пришлось дать скидку и тушить эскалацию.'}),
+      answer('Подписать гарантию и взять деньги', {value: 4, team: -6, budget: 13, quality: -5}, 'Годовая оплата на счёте. Срок теперь жёстко закреплён в договоре.', null, {id: 'discount_deadline', after: 3}),
       answer('Отказаться от жёсткой даты', {value: -4, team: 5, budget: -5, quality: 3}, 'Клиент взял только помесячный тариф вместо годового. Календарь команды остался цел.')),
     card('accessibility', 'design', 'Качество', 'Не все пользуются мышью', 'Форма не работает с клавиатуры. Исправление займёт полспринта и вытеснит новую платную функцию.',
       answer('Исправить доступность сейчас', {value: -3, team: -3, budget: -6, quality: 9}, 'Форма работает с клавиатуры и скринридеров. Выход платной функции отложен.'),
@@ -464,14 +520,14 @@ const CPOSIM = (() => {
       answer('Добрать данные ещё две недели', {value: -3, team: 3, budget: -6, quality: 6}, 'Отсеяли случайный шум, но сезонную волну встретили со старой версией.'),
       answer('Раскатить новую версию сейчас', {value: 6, team: -4, budget: 7, quality: -6}, 'Успели на волну спроса, но часть пользователей столкнулась с сырыми краями.')),
     card('meeting', 'dev', 'Фокус', 'Когда писать код?', 'За неделю четырнадцать синхронизаций. Команда просит отменить почти все, смежники боятся потерять связь.',
-      answer('Отменить все лишние встречи', {value: 4, team: 7, budget: 4, quality: 2}, 'Разработчики получили тихие дни и ускорились. Смежные отделы перестали понимать, что строится.', {after: 4, effects: {value: -9, quality: -8}, text: 'Две команды неделю строили несовместимые куски. Пришлось переделывать стык.'}),
+      answer('Отменить все лишние встречи', {value: 2, team: 6, budget: 3, quality: -1}, 'Разработчики получили тихие дни и ускорились. Смежные отделы перестали понимать, что строится.', null, {id: 'meeting_clash', after: 3}),
       answer('Оставить плотную синхронизацию', {value: 3, team: -7, budget: -2, quality: 5}, 'Все отделы идут в ногу и стыкуются без потерь, но команда устала от созвонов.')),
     card('sunset', 'analyst', 'Наследие', 'Фича для трёх человек', 'Старая интеграция держит трёх крупных платящих клиентов, но съедает четверть сил поддержки.',
       answer('Закрыть интеграцию через месяц', {value: -4, team: 7, budget: -8, quality: 6}, 'Двое из трёх клиентов ушли вместе с чеками. Зато у команды и поддержки освободилась неделя.'),
       answer('Сохранить поддержку ради чеков', {value: 3, team: -7, budget: 10, quality: -6}, 'Крупные клиенты остались и продлили оплату. Команда снова чинит старый код.')),
     card('security', 'dev', 'Безопасность', 'Ссылка, которую можно угадать', 'Отчёт открывается по номеру в адресе. Полноценная проверка прав сломает старые ссылки клиентов.',
       answer('Внедрить проверку прав сейчас', {value: -6, team: -3, budget: -6, quality: 11}, 'Дыру закрыли по-настоящему. Клиенты злятся, что старые закладки перестали открываться.'),
-      answer('Усложнить номера и не ломать ссылки', {value: 5, team: 3, budget: 6, quality: -6}, 'Клиенты ничего не заметили, спринт не сорвался. Но проверки прав по-прежнему нет.', {after: 4, effects: {value: -8, quality: -10}, text: 'Ссылки всё равно утекли через логи. Пришлось срочно закрывать доступ и объясняться.'})),
+      answer('Усложнить номера и не ломать ссылки', {value: 4, team: 2, budget: 5, quality: -6}, 'Клиенты ничего не заметили, спринт не сорвался. Но проверки прав по-прежнему нет.', null, {id: 'security_leak', after: 3})),
     card('hire', 'boss', 'Ресурсы', 'Ещё один человек всё ускорит?', 'Можно нанять внешнего подрядчика под срочную фичу или сначала навести порядок в бэклоге.',
       answer('Заморозить найм и навести порядок', {value: -5, team: 6, budget: 4, quality: 4}, 'Команда спокойно закрыла начатое без смены курса. Крупная фича переехала на квартал.'),
       answer('Нанять подрядчика под срочную фичу', {value: 8, team: -6, budget: -7, quality: -4}, 'Фичу показали клиентам быстро, но команда тратит вечера на ревью чужого кода.')),
@@ -480,12 +536,12 @@ const CPOSIM = (() => {
       answer('Сначала довести ядро до ума', {value: -3, team: 5, budget: -6, quality: 7}, 'Базовый сценарий работает безупречно, но момент для быстрых допродаж упущен.')),
     card('demo', 'boss', 'Ожидания', 'Показать незавершённое?', 'Впереди встреча с инвестором. Большая фича не готова, но рабочий маленький кусок выглядит скромно.',
       answer('Показать только рабочий кусок', {value: -4, team: 5, budget: -5, quality: 4}, 'Честно и без долгов перед командой, но инвестор решил повременить с новым траншем.'),
-      answer('Показать амбициозный макет фичи', {value: 5, team: -5, budget: 11, quality: -5}, 'Инвестор вдохновился и одобрил транш. Теперь все ждут макет в проде.', {after: 3, effects: {value: -7, team: -5}, text: 'Когда фича не вышла в срок, инвестор потребовал еженедельных отчётов.'})),
+      answer('Показать амбициозный макет фичи', {value: 5, team: -5, budget: 11, quality: -5}, 'Инвестор вдохновился и одобрил транш. Теперь все ждут макет в проде.', null, {id: 'demo_investor', after: 3})),
     card('supportshift', 'support', 'Обратная связь', 'Один день рядом с обращениями', 'Поддержка зовёт всю команду на день разбора тикетов, но тогда не успеем закрыть плановую фичу.',
       answer('Провести день на обращениях', {value: 7, team: -4, budget: -5, quality: 5}, 'Нашли настоящую боль пользователей и закрыли мелкие баги, но релиз фичи съехал.'),
       answer('Держать план и не отвлекать команду', {value: -4, team: 4, budget: 6, quality: -4}, 'Спринт закрыли спокойно и в срок. В поддержке снова копятся одинаковые жалобы.')),
     card('automation', 'dev', 'Повторяемость', 'Каждый релиз руками', 'Релиз идёт по инструкции из двадцати шагов. Автоматизация заберёт весь спринт без клиентских задач.',
-      answer('Автоматизировать релиз целиком', {value: -7, team: -3, budget: -6, quality: 10}, 'Спринт ушёл в инфраструктуру — клиенты не увидели обновлений, зато сборки стали надёжными.', {after: 4, effects: {value: 4, team: 5, budget: 5}, text: 'Автоматизация окупилась: релизы идут вдвое чаще и без ночных дежурств.'}),
+      answer('Автоматизировать релиз целиком', {value: -7, team: -3, budget: -6, quality: 10}, 'Спринт ушёл в инфраструктуру — клиенты не увидели обновлений, зато сборки стали надёжными.', null, {id: 'automation_payoff', after: 4}),
       answer('Оставить ручной чеклист ради фич', {value: 6, team: -4, budget: 6, quality: -6}, 'Выпустили всё обещанное клиентам, но каждый релиз остаётся лотереей.')),
     card('positioning', 'sales', 'Ценность', 'Мы продукт для всех?', 'Узкий фокус сделает продукт сильнее, но продажи потеряют половину текущих корпоративных лидов.',
       answer('Сфокусироваться на одном сценарии', {value: 8, team: 4, budget: -8, quality: 4}, 'Продукт стал ясным и любимым в своей нише, но воронка продаж заметно сузилась.'),
@@ -501,7 +557,8 @@ const CPOSIM = (() => {
     {id: 'steady', name: 'Ровный старт', description: 'Три управляемых решения: интервью с пользователями, урезание спринта ради команды и платный пакет. Положительный финал.', deck: ['interviews', 'scope', 'upsell'], initial: {value: 55, team: 60, budget: 65, quality: 60}, steps: [0, 0, 0]},
     {id: 'cash', name: 'Последние деньги', description: 'Бюджета осталось 6. Две недели интервью стоят 7 бюджета плюс 2 за ход — провал в ноль, даже при росте ценности.', deck: ['interviews', 'scope'], initial: {value: 65, team: 60, budget: 6, quality: 60}, steps: [0]},
     {id: 'overheat', name: 'Перегрев на 100', description: 'Качество уже 94. Спринт на фундамент поднимает его до 100 — продукт тонет в бесконечной полировке без релизов.', deck: ['debt', 'scope'], initial: {value: 55, team: 58, budget: 58, quality: 94}, steps: [0]},
-    {id: 'promise', name: 'Обещание с последствиями', description: 'Показываем демо ИИ ради бюджета, затем два решения. На финале срабатывают все незакрытые обещания.', deck: ['ai', 'scope', 'metrics'], initial: {value: 65, team: 60, budget: 45, quality: 60}, steps: [0, 0, 0]},
+    {id: 'promise', name: 'Обещание с последствиями', description: 'Выходим в дату пресс-релиза с багом, затем два решения. На финальном ходе срабатывают все незакрытые обещания.', deck: ['launch', 'scope', 'metrics'], initial: {value: 65, team: 60, budget: 48, quality: 60}, steps: [0, 0, 0]},
+    {id: 'echo', name: 'Эхо решения', description: 'Показываем демо ИИ на 1-м ходе, затем два обычных решения — на 4-м ходе в колоду врывается карточка-последствие «ИИ выдумал цифры в отчёте».', deck: ['ai', 'scope', 'upsell', 'mobile'], initial: {value: 56, team: 58, budget: 54, quality: 58}, steps: [0, 0, 0, 0]},
     {id: 'finished', name: 'Завершённая партия', description: 'Партия уже проиграна из-за бюджета. Попытка выбрать новый ответ не меняет ресурсы, число ходов или историю.', deck: ['express'], initial: {value: 65, team: 60, budget: 0, quality: 60}, steps: [0], finished: true}
   ];
   const clamp = number => Math.max(0, Math.min(100, number));
@@ -519,30 +576,51 @@ const CPOSIM = (() => {
     if (!scenario) {
       let randomState = seed >>> 0;
       const random = () => { randomState = (Math.imul(randomState, 22695477) + 1) >>> 0; return randomState / 4294967296; };
-      for (const id of deck) flips[id] = random() < 0.5;
+      for (const id of [...deck, ...Object.keys(followupCards)]) flips[id] = random() < 0.5;
     }
     return {
       seed, scenarioId, turn: 0, status: scenario?.finished ? 'lost' : 'playing', flips,
       resources: {...(scenario?.initial || {value: 54, team: 58, budget: 58, quality: 58})},
-      deck, pending: [], history: [],
+      deck, pending: [], echoOrigins: {}, history: [],
       ending: scenario?.finished ? 'budget_low' : null
     };
   }
   function currentCard(state) {
     if (state.status !== 'playing') return null;
-    const base = cards.find(item => item.id === state.deck[state.turn]);
-    if (!base || !state.flips?.[base.id]) return base;
-    return {...base, choices: [base.choices[1], base.choices[0]]};
+    const id = state.deck[state.turn];
+    const base = cards.find(item => item.id === id) || followupCards[id];
+    if (!base) return null;
+    const origin = state.echoOrigins?.[id] || null;
+    const cardWithMeta = origin ? {...base, echo: origin} : base;
+    if (!state.flips?.[base.id]) return cardWithMeta;
+    return {...cardWithMeta, choices: [cardWithMeta.choices[1], cardWithMeta.choices[0]]};
   }
   function decide(state, side) {
     const active = currentCard(state);
     if (!active || (side !== 0 && side !== 1)) return state;
     const choice = active.choices[side];
-    const next = {...state, turn: state.turn + 1, resources: {...state.resources}, pending: state.pending.map(event => ({...event})), history: [...state.history]};
+    const next = {
+      ...state,
+      turn: state.turn + 1,
+      resources: {...state.resources},
+      deck: [...state.deck],
+      pending: state.pending.map(event => ({...event})),
+      echoOrigins: {...(state.echoOrigins || {})},
+      history: [...state.history]
+    };
     const before = {...state.resources};
     for (const key of Object.keys(names)) next.resources[key] = clamp(next.resources[key] + (choice.effects[key] || 0) - (key === 'budget' ? 2 : 0));
     const events = [];
     if (choice.later) next.pending.push({...choice.later, source: active.title, due: next.turn + choice.later.after});
+    if (choice.followup && followupCards[choice.followup.id] && !next.deck.includes(choice.followup.id) && next.turn < next.deck.length) {
+      const targetIdx = Math.min(next.turn + Math.max(1, choice.followup.after - 1), next.deck.length - 1);
+      let slot = targetIdx;
+      while (slot < next.deck.length && next.echoOrigins[next.deck[slot]]) slot++;
+      if (slot < next.deck.length) {
+        next.deck[slot] = choice.followup.id;
+        next.echoOrigins[choice.followup.id] = { fromTurn: next.turn, fromCard: active.title, fromAnswer: choice.label };
+      }
+    }
     const finalTurn = next.turn >= next.deck.length;
     const due = next.pending.filter(event => event.due <= next.turn || finalTurn);
     next.pending = next.pending.filter(event => !due.includes(event));
@@ -551,7 +629,7 @@ const CPOSIM = (() => {
       events.push(event.text);
     }
     const delta = Object.fromEntries(Object.keys(names).map(key => [key, next.resources[key] - before[key]]));
-    next.history.push({turn: next.turn, card: active.title, answer: choice.label, text: choice.text, events, delta});
+    next.history.push({turn: next.turn, card: active.title, answer: choice.label, text: choice.text, events, delta, echo: active.echo || null});
     const depleted = Object.keys(names).find(key => next.resources[key] <= 0);
     const overheated = Object.keys(names).find(key => next.resources[key] >= 100);
     if (depleted) { next.status = 'lost'; next.ending = depleted + '_low'; }
@@ -559,7 +637,7 @@ const CPOSIM = (() => {
     else if (finalTurn) { next.status = next.resources.value >= 55 && next.resources.quality >= 45 ? 'won' : 'mixed'; next.ending = next.status; }
     return next;
   }
-  return {names, people, cards, scenarios, createGame, currentCard, decide};
+  return {names, people, cards, followupCards, scenarios, createGame, currentCard, decide};
 })();
 </script>
 <script id="game-view">
@@ -591,6 +669,10 @@ function playTone(type) {
       osc.type = 'triangle'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
       gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
       osc.start(now); osc.stop(now + 0.11);
+    } else if (type === 'echo') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(310, now); osc.frequency.setValueAtTime(233, now + 0.08);
+      gain.gain.setValueAtTime(0.075, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      osc.start(now); osc.stop(now + 0.25);
     } else if (type === 'hit') {
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(130, now); osc.frequency.exponentialRampToValueAtTime(62, now + 0.18);
       gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
@@ -633,6 +715,7 @@ function portraitMood(active) {
   const vals = Object.values(state.resources);
   if (vals.some(v => v <= 15 || v >= 85)) return 'danger';
   const tenseCards = ['incident', 'debt', 'security', 'vacation', 'launch', 'discount', 'stop'];
+  if (active?.echo && active.id !== 'automation_payoff') return 'tense';
   if (state.pending.length >= 2 || (active && tenseCards.includes(active.id))) return 'tense';
   return 'neutral';
 }
@@ -822,7 +905,7 @@ function updatePreview(side) {
     const ch = active.choices[side];
     $('stamp-dir').textContent = side === 0 ? '← ВЛЕВО' : 'ВПРАВО →';
     $('stamp-text').textContent = ch.label;
-    $('stamp-promise').hidden = !ch.later;
+    $('stamp-promise').hidden = !(ch.later || ch.followup);
     $('stamp').classList.toggle('left-side', side === 0);
     $('stamp').classList.toggle('right-side', side === 1);
     $('stamp').classList.add('show');
@@ -833,7 +916,7 @@ function updatePreview(side) {
 }
 function keyTurns() {
   return [...state.history]
-    .map(h => ({ ...h, impact: Object.values(h.delta).reduce((a, v) => a + Math.abs(v), 0) + (h.events.length ? 12 : 0) }))
+    .map(h => ({ ...h, impact: Object.values(h.delta).reduce((a, v) => a + Math.abs(v), 0) + (h.events.length ? 12 : 0) + (h.echo ? 14 : 0) }))
     .sort((a, b) => b.impact - a.impact)
     .slice(0, 3)
     .sort((a, b) => a.turn - b.turn);
@@ -851,7 +934,8 @@ function buildResultText() {
     lines.push('Ключевые повороты:');
     for (const h of turns) {
       const ds = Object.entries(h.delta).filter(([,v])=>v).map(([k,v])=>`${CPOSIM.names[k]} ${signed(v)}`).join(', ');
-      lines.push(`• Ход ${h.turn} (${h.card}): «${h.answer}» — ${ds}${h.events.length ? ' [вернулось обещание]' : ''}`);
+      const tag = h.echo ? ` [эхо хода ${h.echo.fromTurn}]` : h.events.length ? ' [вернулось обещание]' : '';
+      lines.push(`• Ход ${h.turn} (${h.card}): «${h.answer}» — ${ds}${tag}`);
     }
   }
   lines.push('POSIM · симулятор решений Product Owner');
@@ -889,8 +973,18 @@ function renderEndingSummary() {
   $('copy-status').textContent = '';
   if (!state.history.length) { box.hidden = true; return; }
   const big = keyTurns();
-  box.innerHTML = `<h3>Ключевые повороты партии</h3><ul>${big.map(h => `<li><strong>Ход ${h.turn} · ${h.card}:</strong> «${h.answer}» (${Object.entries(h.delta).filter(([,v])=>v).map(([k,v])=>`${CPOSIM.names[k]} ${signed(v)}`).join(', ')})${h.events.length ? ' · вернулось обещание' : ''}</li>`).join('')}</ul>`;
+  box.innerHTML = `<h3>Ключевые повороты партии</h3><ul>${big.map(h => `<li><strong>Ход ${h.turn} · ${h.card}:</strong> «${h.answer}» (${Object.entries(h.delta).filter(([,v])=>v).map(([k,v])=>`${CPOSIM.names[k]} ${signed(v)}`).join(', ')})${h.echo ? ` · эхо хода ${h.echo.fromTurn}` : h.events.length ? ' · вернулось обещание' : ''}</li>`).join('')}</ul>`;
   box.hidden = false;
+}
+
+function upcomingEchoCount() {
+  if (!state?.echoOrigins) return 0;
+  const startIdx = phase === 'choose' ? state.turn + 1 : state.turn;
+  let n = 0;
+  for (let i = startIdx; i < state.deck.length; i++) {
+    if (state.echoOrigins[state.deck[i]]) n++;
+  }
+  return n;
 }
 
 function render() {
@@ -904,9 +998,10 @@ function render() {
   $('turn').textContent = `Решение ${curNum} из ${state.deck.length} · спринт ${sprint}${state.scenarioId ? ' · пример' : ''}`;
 
   const pill = $('promise-pill');
-  if (state.pending.length) {
+  const openThreads = state.pending.length + upcomingEchoCount();
+  if (openThreads) {
     pill.classList.add('active');
-    pill.innerHTML = `<span class="promise-dot" aria-hidden="true"></span>Обещаний в работе: ${state.pending.length}`;
+    pill.innerHTML = `<span class="promise-dot" aria-hidden="true"></span>Последствий в пути: ${openThreads}`;
   } else {
     pill.classList.remove('active');
     pill.textContent = 'Без открытых долгов';
@@ -921,20 +1016,35 @@ function render() {
   if (phase === 'choose' && active) {
     const [role, name] = CPOSIM.people[active.person];
     const mood = portraitMood(active);
+    const isEcho = Boolean(active.echo);
+    $('card').classList.toggle('is-echo', isEcho);
     $('portrait').innerHTML = portrait(active.person, mood);
     const mb = $('person-mood-badge');
     if (mood === 'danger') { mb.textContent = '! На грани'; mb.hidden = false; }
+    else if (isEcho) { mb.hidden = true; }
     else if (mood === 'tense') { mb.textContent = 'Напряжённо'; mb.hidden = false; }
     else { mb.hidden = true; }
     $('person-name').textContent = name; $('person-role').textContent = role;
-    $('card-category').textContent = active.category;
+    $('card-category').textContent = isEcho ? '↩ Эхо решения' : active.category;
+    $('card-category').classList.toggle('is-echo', isEcho);
+    const originEl = $('echo-origin');
+    if (isEcho) {
+      originEl.textContent = `Последствие хода ${active.echo.fromTurn}: «${active.echo.fromAnswer}»`;
+      originEl.hidden = false;
+    } else {
+      originEl.hidden = true;
+    }
     $('card-title').textContent = active.title; $('card-text').textContent = active.text;
     $('left-label').textContent = active.choices[0].label; $('right-label').textContent = active.choices[1].label;
-    $('left-promise').hidden = !active.choices[0].later; $('right-promise').hidden = !active.choices[1].later;
+    $('left-promise').hidden = !(active.choices[0].later || active.choices[0].followup);
+    $('right-promise').hidden = !(active.choices[1].later || active.choices[1].followup);
     $('left').disabled = false; $('right').disabled = false;
-    $('play-help').textContent = 'Тяни карточку, наведи на вариант или жми ← / →. Точки над шкалами показывают силу влияния.';
+    $('play-help').textContent = isEcho
+      ? 'Это прямое последствие твоего прошлого выбора — выбери, как разгребать.'
+      : 'Тяни карточку, наведи на вариант или жми ← / →. Точки над шкалами показывают силу влияния.';
   } else if (phase === 'feedback' && last) {
-    $('feedback-eyebrow').textContent = last.events.length ? 'РЕШЕНИЕ + ВЕРНУЛОСЬ ОБЕЩАНИЕ' : `ХОД ${last.turn} ИЗ ${state.deck.length}`;
+    const nextIsEcho = Boolean(active?.echo);
+    $('feedback-eyebrow').textContent = last.events.length ? 'РЕШЕНИЕ + ВЕРНУЛОСЬ ОБЕЩАНИЕ' : last.echo ? `ЭХО ХОДА ${last.echo.fromTurn}` : `ХОД ${last.turn} ИЗ ${state.deck.length}`;
     $('feedback-choice').textContent = `${last.card} → «${last.answer}»`;
     $('feedback-text').textContent = last.text;
     $('delta-chips').replaceChildren();
@@ -951,7 +1061,12 @@ function render() {
     } else {
       $('promise-return').hidden = true;
     }
-    $('next-card').textContent = state.status !== 'playing' ? 'К итогу партии →' : 'Следующая карточка →';
+    $('next-card').classList.toggle('is-echo-next', state.status === 'playing' && nextIsEcho);
+    $('next-card').textContent = state.status !== 'playing'
+      ? 'К итогу партии →'
+      : nextIsEcho
+        ? `↩ Вернулось эхо хода ${active.echo.fromTurn} →`
+        : 'Следующая карточка →';
     $('play-help').textContent = 'Нажми «Дальше», Пробел, Enter или смахни, чтобы перейти к следующему решению.';
   } else if (phase === 'ending') {
     const [title, text] = endingCopy[state.ending];
@@ -966,7 +1081,7 @@ function render() {
   }
   for (const entry of state.history.slice(-8).reverse()) {
     const item = document.createElement('li');
-    const lbl = document.createElement('div'); lbl.className = 'log-turn'; lbl.textContent = `ХОД ${entry.turn} · ${entry.card} → ${entry.answer}`;
+    const lbl = document.createElement('div'); lbl.className = 'log-turn'; lbl.textContent = `ХОД ${entry.turn}${entry.echo ? ` · ЭХО ХОДА ${entry.echo.fromTurn}` : ''} · ${entry.card} → ${entry.answer}`;
     const txt = document.createElement('div'); txt.textContent = entry.text;
     item.append(lbl, txt);
     for (const ev of entry.events) { const note = document.createElement('p'); note.textContent = `Вернулось обещание: ${ev}`; item.append(note); }
@@ -979,7 +1094,7 @@ function render() {
   const rows = {
     ...Object.fromEntries(Object.entries(state.resources).map(([k,v])=>[CPOSIM.names[k], `${v} из 100`])),
     'Завершённых решений': state.turn, 'Решений в партии': state.deck.length,
-    'Ожидающих обещаний': state.pending.length, 'Записей истории': state.history.length,
+    'Ожидающих обещаний': state.pending.length, 'Карточек-эхо в колоде': upcomingEchoCount(), 'Записей истории': state.history.length,
     'Начальное число': state.seed,
     'Состояние': {playing: 'Игра идёт', won: 'Устойчивый релиз', mixed: 'Неустойчивый релиз', lost: 'Поражение'}[state.status]
   };
@@ -1030,8 +1145,10 @@ function advanceAfterFeedback() {
     phase = 'choose'; previewSide = null;
     $('left').classList.remove('is-aimed'); $('right').classList.remove('is-aimed');
     $('stamp').classList.remove('show');
+    const nextCard = CPOSIM.currentCard(state);
+    if (nextCard?.echo) playTone('echo');
     render(); enterCard(); $('card').focus();
-    announce('Следующая карточка: ' + CPOSIM.currentCard(state).title);
+    announce((nextCard?.echo ? `Эхо хода ${nextCard.echo.fromTurn}: ` : 'Следующая карточка: ') + nextCard.title);
   }
 }
 
@@ -1123,7 +1240,7 @@ document.addEventListener('keydown', event => {
 const cardEl = $('card'), stageEl = $('card-stage');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const SWIPE = { start: 8, ratio: 1.25, commit: 0.28, minCommit: 68, flick: 0.12, flickSpeed: 0.55, rotate: 13, rotateBase: 0.62, tilt: 0.08, tiltMin: -8, tiltMax: 12, scale: 0.02, fly: 220, back: 240, enter: 210 };
-let drag = null, busy = false, dragEndedAt = 0, widthAtStart = 460, animationGeneration = 0;
+let drag = null, busy = false, dragEndedAt = -1000, widthAtStart = 460, animationGeneration = 0;
 
 function clearAim() { cardEl.classList.remove('is-swiping'); document.body.classList.remove('is-dragging'); updatePreview(null); }
 function resetCard() {
