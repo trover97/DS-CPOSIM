@@ -32,7 +32,7 @@
    CRU_BUCKET=cposim
    CRU_KEY_ID=00000000-0000-0000-0000-000000000000:abcdefghijklmnop
    CRU_SECRET=секретный_ключ
-   CRU_SITE=https://cposim.s3-website.cloud.ru
+   CRU_SITE=https://posim.s3-website.cloud.ru
    EOF
    chmod 600 ~/.config/cposim/cloudru.env
    ```
@@ -64,7 +64,7 @@ bash scripts/publish-cloudru.sh --check
 Игра опубликована и открывается по ссылке:
 
 ```
-https://cposim.s3-website.cloud.ru
+https://posim.s3-website.cloud.ru
 ```
 
 Проверено с этой копии: сервер отвечает успешно, тип содержимого HTML,
@@ -81,7 +81,7 @@ https://cposim.s3-website.cloud.ru
 
 1. В `@BotFather` создать бота, получить имя и токен.
 2. Там же задать адрес мини-приложения: `/setmenubutton` либо раздел Main Mini App,
-   адрес `https://cposim.s3-website.cloud.ru`.
+   адрес `https://posim.s3-website.cloud.ru`.
 3. Свой домен не нужен. Сервер бота тоже не нужен: игра не шлёт сообщений
    и не обращается к серверам, бот служит только кнопкой запуска.
 
