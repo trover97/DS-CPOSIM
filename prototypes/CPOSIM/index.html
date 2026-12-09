@@ -1095,7 +1095,7 @@ function render() {
     ...Object.fromEntries(Object.entries(state.resources).map(([k,v])=>[CPOSIM.names[k], `${v} из 100`])),
     'Завершённых решений': state.turn, 'Решений в партии': state.deck.length,
     'Ожидающих обещаний': state.pending.length, 'Карточек-эхо в колоде': upcomingEchoCount(), 'Записей истории': state.history.length,
-    'Начальное число': state.seed,
+    'Код партии': state.seed,
     'Состояние': {playing: 'Игра идёт', won: 'Устойчивый релиз', mixed: 'Неустойчивый релиз', lost: 'Поражение'}[state.status]
   };
   for (const [k, v] of Object.entries(rows)) {
