@@ -52,6 +52,12 @@
     .welcome ul { padding-left: 18px; color: var(--muted); margin: 18px 0 22px; font-size: 14px; }
     .welcome li { margin-bottom: 6px; }
     .help-line { font-size: 12px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+    .disclaimer-box {
+      margin: 16px 0 0; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      background: var(--raised); font-size: 12.5px; line-height: 1.45; color: var(--muted); text-align: left;
+    }
+    .disclaimer-box strong { color: var(--ink); font-weight: 700; }
 
     /* Top Reigns-style resource bar */
     .meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -329,7 +335,7 @@
       <li>24 решения, каждый ход тратит 2 бюджета. Для устойчивого релиза нужны ценность ≥55 и качество ≥45.</li>
     </ul>
     <button id="start" class="primary" type="button">Начать партию</button>
-    <p class="help-line">Экспериментальная игра: все персонажи, компании и ситуации вымышлены, любые совпадения случайны. Числа условные, без сети и сохранения данных.</p>
+    <p class="disclaimer-box"><strong>Дисклеймер:</strong> экспериментальная игра — все персонажи, компании и ситуации вымышлены, любые совпадения случайны. Числа условные, без сети и сохранения данных.</p>
   </section>
 
   <main id="game" hidden>
